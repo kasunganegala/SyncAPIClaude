@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cigas.AutoSync.AgentGateway/Cigas.AutoSync.AgentGateway.csproj" />
+    <Project Path="src/Cigas.AutoSync.Application/Cigas.AutoSync.Application.csproj" />
+    <Project Path="src/Cigas.AutoSync.Domain/Cigas.AutoSync.Domain.csproj" />
+    <Project Path="src/Cigas.AutoSync.Infrastructure/Cigas.AutoSync.Infrastructure.csproj" />
+    <Project Path="src/Cigas.AutoSync.WebApi/Cigas.AutoSync.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cigas.AutoSync.AgentGateway.UnitTests/Cigas.AutoSync.AgentGateway.UnitTests.csproj" />
+    <Project Path="tests/Cigas.AutoSync.Application.UnitTests/Cigas.AutoSync.Application.UnitTests.csproj" />
+    <Project Path="tests/Cigas.AutoSync.Domain.UnitTests/Cigas.AutoSync.Domain.UnitTests.csproj" />
+    <Project Path="tests/Cigas.AutoSync.Infrastructure.UnitTests/Cigas.AutoSync.Infrastructure.UnitTests.csproj" />
+    <Project Path="tests/Cigas.AutoSync.WebApi.UnitTests/Cigas.AutoSync.WebApi.UnitTests.csproj" />
+  </Folder>
+</Solution>

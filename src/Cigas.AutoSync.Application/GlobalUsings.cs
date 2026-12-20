@@ -1,0 +1,12 @@
+global using Cigas.AutoSync.Application.Abstractions.Data;
+global using Cigas.AutoSync.Application.Abstractions.Messaging;
+global using Cigas.AutoSync.Application.Abstractions.Services;
+global using Cigas.AutoSync.Application.Configuration;
+global using Cigas.AutoSync.Application.Constants;
+global using Cigas.AutoSync.Domain.Common;
+global using Cigas.AutoSync.Domain.Constants;
+global using Cigas.AutoSync.Domain.Entities;
+global using Cigas.AutoSync.Domain.Errors;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Options;

@@ -1,0 +1,29 @@
+# Development database for the CIGAS Auto Syncing Staging DB.
+# Start:  docker compose up -d     (or scripts/Start-DevDatabase.ps1)
+# Schema: scripts/Push-DatabaseSchema.ps1, then scripts/Seed-DevelopmentData.ps1
+name: cigas-autosync
+
+services:
+  staging-db:
+    image: postgres:17-alpine
+    container_name: cigas-staging-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cigas_staging
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: Asia/Colombo
+      PGTZ: Asia/Colombo
+    ports:
+      - "5432:5432"
+    volumes:
+      - staging-db-data:/var/lib/postgresql/data
+      - ./src/Cigas.AutoSync.Infrastructure/Database:/database:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cigas_staging"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  staging-db-data:

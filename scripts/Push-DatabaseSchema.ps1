@@ -1,0 +1,28 @@
+<#
+.SYNOPSIS
+    Applies the Staging DB schema (Infrastructure/Database/Schema/*.sql, in file-name order) to the docker database.
+.DESCRIPTION
+    The SQL files are the source of truth (database first, no EF migrations). The scripts use
+    CREATE ... IF NOT EXISTS, so running them again is safe. -Recreate drops and recreates the
+    database first, which deletes all data.
+.EXAMPLE
+    ./scripts/Push-DatabaseSchema.ps1
+.EXAMPLE
+    ./scripts/Push-DatabaseSchema.ps1 -Recreate
+#>
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [switch] $Recreate
+)
+. "$PSScriptRoot/_Common.ps1"
+
+Assert-ContainerRunning
+
+if ($Recreate -and $PSCmdlet.ShouldProcess($DatabaseName, 'Drop and recreate database')) {
+    Write-Step "Recreating database '$DatabaseName'"
+    Invoke-Psql -Database 'postgres' -Command "DROP DATABASE IF EXISTS $DatabaseName WITH (FORCE);"
+    Invoke-Psql -Database 'postgres' -Command "CREATE DATABASE $DatabaseName;"
+}
+
+Invoke-SqlFolder 'Schema'
+Write-Step 'Schema applied.'

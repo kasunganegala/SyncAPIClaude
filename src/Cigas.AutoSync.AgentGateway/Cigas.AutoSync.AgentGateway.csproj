@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Cigas.AutoSync.AgentGateway</RootNamespace>
+    <UserSecretsId>cigas-autosync-agentgateway</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cigas.AutoSync.Infrastructure\Cigas.AutoSync.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cigas.AutoSync.AgentGateway.UnitTests" />
+  </ItemGroup>
+
+</Project>

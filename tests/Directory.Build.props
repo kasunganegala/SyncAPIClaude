@@ -1,0 +1,9 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!-- Test classes are placeholders with no test cases yet, so "zero tests ran" (exit code 8) is not a failure. -->
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+    <TestingPlatformDisableCustomTelemetry>true</TestingPlatformDisableCustomTelemetry>
+  </PropertyGroup>
+</Project>
