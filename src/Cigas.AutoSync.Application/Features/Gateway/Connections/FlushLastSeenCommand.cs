@@ -21,7 +21,7 @@ internal sealed class FlushLastSeenCommandHandler(IStagingDbContext db, ILogger<
         string[] officeIds = command.LastSeenUtc.Keys.ToArray();
         DateTime[] seen = officeIds.Select(id => command.LastSeenUtc[id]).ToArray();
 
-        await db.Database.ExecuteSqlInterpolatedAsync(
+        await db.Database.ExecuteSqlAsync(
             $"""
              UPDATE cfg.agent_connection AS c
                 SET last_seen_at = v.seen

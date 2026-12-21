@@ -13,9 +13,11 @@
 #>
 [CmdletBinding()]
 param(
-    [string] $Connection = $ConnectionString
+    # Defaults to the development database in docker-compose.yml.
+    [string] $Connection
 )
 . "$PSScriptRoot/_Common.ps1"
+if (-not $Connection) { $Connection = $ConnectionString }
 
 Assert-Command 'dotnet'
 Push-Location $RepoRoot

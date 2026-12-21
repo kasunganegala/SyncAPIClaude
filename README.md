@@ -19,7 +19,7 @@ Backend for the CIGAS Auto Syncing Solution (Solution Architecture v3.1), coveri
 
 ## Getting started (development)
 
-Requirements: .NET 10 SDK, Docker, PowerShell 7.
+Requirements: .NET 11 SDK, Docker, PowerShell 7.
 
 ```powershell
 ./scripts/Invoke-DevSetup.ps1          # tools, database container, schema, seed data, build

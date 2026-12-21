@@ -25,7 +25,10 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(string.Format(CultureInfo.InvariantCulture,
                 ErrorMessages.General.MissingConnectionString, ConnectionStringNames.StagingDb));
 
-        services.AddNpgsqlDataSource(connectionString);
+        // One shared data source (connection pool) for EF Core, LISTEN/NOTIFY and the background jobs.
+        services.AddSingleton(provider => new NpgsqlDataSourceBuilder(connectionString)
+            .UseLoggerFactory(provider.GetRequiredService<ILoggerFactory>())
+            .Build());
         services.AddDbContext<StagingDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
         services.AddScoped<IStagingDbContext>(provider => provider.GetRequiredService<StagingDbContext>());
