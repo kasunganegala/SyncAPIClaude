@@ -67,7 +67,7 @@ function Invoke-SqlFolder([string] $SubFolder) {
 # Table folders under Schema, in the order they must run (later folders reference earlier ones,
 # for example the cfg tables reference sync.agent_registry). Files inside a folder have no
 # dependencies on each other. A folder not listed here runs after these, in name order.
-$script:SchemaTableFolders = @('Sync Tables', 'Cfg Tables')
+$script:SchemaTableFolders = @('Sync Tables', 'Cfg Tables', 'Dashboard Tables')
 
 # Schema order: 001_schemas.sql first (schemas and sequences), then the table folders
 # (one file per table), then the remaining root scripts, which can reference those tables.

@@ -1,31 +1,15 @@
 -- =====================================================================
--- 004: Operations dashboard tables (SAD 6.8, 6.10, 6.11)
+-- Copyright (c) GovTech Sri Lanka (Pvt) Ltd. All rights reserved.
+-- Proprietary and confidential. This file is the property of
+-- GovTech Sri Lanka (Pvt) Ltd and may not be copied, distributed or
+-- used without its written permission.
+--
+-- Table:    dash.agent_status_current
+-- Contents: Current status of each office shown on the dashboard, one row per office: last sync
+--           and batch status, agent connection status, latest tally result and balances,
+--           alert flags, pending command, agent and config version.
 -- =====================================================================
 
--- Dashboard users (local store; replaces the CIGAS Auth API until it is integrated).
-CREATE TABLE IF NOT EXISTS dash.dashboard_users
-(
-    user_id              integer      GENERATED ALWAYS AS IDENTITY,
-    user_name            varchar(100) NOT NULL,
-    display_name         varchar(150) NOT NULL,
-    password_hash        text         NOT NULL,
-    role                 varchar(30)  NOT NULL,
-    head_office_id       varchar(20)  NULL,     -- office scope for HEAD_OFFICE_USER
-    is_active            boolean      NOT NULL DEFAULT true,
-    failed_login_count   integer      NOT NULL DEFAULT 0,
-    lockout_end_at       timestamptz  NULL,
-    last_login_at        timestamptz  NULL,
-    password_changed_at  timestamptz  NOT NULL DEFAULT now(),
-    created_at           timestamptz  NOT NULL DEFAULT now(),
-    updated_at           timestamptz  NOT NULL DEFAULT now(),
-    CONSTRAINT pk_dashboard_users PRIMARY KEY (user_id),
-    CONSTRAINT ck_dashboard_users_role CHECK (role IN ('ADMINISTRATOR', 'OPERATIONS_OFFICER', 'HEAD_OFFICE_USER', 'TREASURY_VIEWER')),
-    CONSTRAINT ck_dashboard_users_scope CHECK (role <> 'HEAD_OFFICE_USER' OR head_office_id IS NOT NULL)
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS ux_dashboard_users_user_name ON dash.dashboard_users (lower(user_name));
-
--- One row per office: current status shown on the dashboard (SAD 6.8.6).
 CREATE TABLE IF NOT EXISTS dash.agent_status_current
 (
     office_id                 varchar(20)    NOT NULL,
@@ -70,26 +54,3 @@ CREATE TABLE IF NOT EXISTS dash.agent_status_current
 
 CREATE INDEX IF NOT EXISTS ix_agent_status_current_last_sync_status ON dash.agent_status_current (last_sync_status);
 CREATE INDEX IF NOT EXISTS ix_agent_status_current_agent_status ON dash.agent_status_current (agent_status);
-
--- One row per office per business day (Asia/Colombo).
-CREATE TABLE IF NOT EXISTS dash.agent_daily_stats
-(
-    office_id            varchar(20) NOT NULL,
-    business_date        date        NOT NULL,
-    rows_received        integer     NOT NULL DEFAULT 0,
-    rows_applied         integer     NOT NULL DEFAULT 0,
-    batches_received     integer     NOT NULL DEFAULT 0,
-    batches_applied      integer     NOT NULL DEFAULT 0,
-    batches_rejected     integer     NOT NULL DEFAULT 0,
-    failed_send_slots    integer     NOT NULL DEFAULT 0,
-    not_tallied_checks   integer     NOT NULL DEFAULT 0,
-    day_end_failures     integer     NOT NULL DEFAULT 0,
-    month_end_failures   integer     NOT NULL DEFAULT 0,
-    day_closed           boolean     NOT NULL DEFAULT false,
-    last_failure_at      timestamptz NULL,
-    updated_at           timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT pk_agent_daily_stats PRIMARY KEY (office_id, business_date),
-    CONSTRAINT fk_agent_daily_stats_agent_registry FOREIGN KEY (office_id) REFERENCES sync.agent_registry (office_id)
-);
-
-CREATE INDEX IF NOT EXISTS ix_agent_daily_stats_business_date ON dash.agent_daily_stats (business_date);
