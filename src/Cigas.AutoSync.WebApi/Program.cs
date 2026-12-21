@@ -1,5 +1,6 @@
 using Cigas.AutoSync.Application;
 using Cigas.AutoSync.Infrastructure;
+using Cigas.AutoSync.Infrastructure.Configuration;
 using Cigas.AutoSync.Infrastructure.Constants;
 using Cigas.AutoSync.WebApi;
 using Cigas.AutoSync.WebApi.Endpoints;
@@ -8,7 +9,11 @@ using Cigas.AutoSync.WebApi.Middleware;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
+// Environment-specific values (database login, certificates, gateway nodes, logging) come from .env.
+EnvironmentFile.Load();
+
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddEnvironmentFileSettings();
 
 builder.Host.UseSerilog((context, services, logger) => logger
     .ReadFrom.Configuration(context.Configuration)

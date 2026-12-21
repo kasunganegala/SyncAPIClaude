@@ -19,7 +19,7 @@ $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 do {
     docker exec $ContainerName pg_isready -U $DatabaseUser -d $DatabaseName *> $null
     if ($LASTEXITCODE -eq 0) {
-        Write-Step "Database '$DatabaseName' is ready on localhost:$DatabasePort"
+        Write-Step "Database '$DatabaseName' is ready on ${DatabaseHost}:$DatabasePort"
         return
     }
     Start-Sleep -Seconds 2

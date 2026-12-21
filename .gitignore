@@ -3,8 +3,8 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
-# dotenv files
-.env
+# dotenv files: .env is committed on purpose (environment settings, see README); keep local overrides out
+.env.local
 
 # User-specific files
 *.rsuser

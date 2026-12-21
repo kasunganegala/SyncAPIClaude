@@ -4,14 +4,50 @@ $ErrorActionPreference = 'Stop'
 
 $script:RepoRoot        = Split-Path -Parent $PSScriptRoot
 $script:ComposeFile     = Join-Path $RepoRoot 'docker-compose.yml'
+$script:EnvironmentFile = Join-Path $RepoRoot '.env'
+
+# Reads KEY=value lines from the .env file (# starts a comment; values may be quoted), the same way the apps do.
+function Read-EnvironmentFile([string] $Path) {
+    $values = @{}
+    if (-not (Test-Path $Path)) { return $values }
+    foreach ($raw in Get-Content -Path $Path) {
+        $line = $raw.Trim()
+        if (-not $line -or $line.StartsWith('#')) { continue }
+        if ($line.StartsWith('export ')) { $line = $line.Substring(7).TrimStart() }
+        $equals = $line.IndexOf('=')
+        if ($equals -lt 1) { continue }
+        $key = $line.Substring(0, $equals).Trim()
+        $value = $line.Substring($equals + 1).Trim()
+        if ($value.Length -ge 2 -and ($value[0] -eq '"' -or $value[0] -eq "'") -and $value[-1] -eq $value[0]) {
+            $value = $value.Substring(1, $value.Length - 2)
+        }
+        elseif ($value.IndexOf(' #') -ge 0) {
+            $value = $value.Substring(0, $value.IndexOf(' #')).TrimEnd()
+        }
+        $values[$key] = $value
+    }
+    return $values
+}
+
+$script:EnvironmentValues = Read-EnvironmentFile $EnvironmentFile
+
+# A real environment variable wins over .env, then the development default.
+function Get-EnvironmentSetting([string] $Name, [string] $Default) {
+    $value = [Environment]::GetEnvironmentVariable($Name)
+    if (-not $value) { $value = $EnvironmentValues[$Name] }
+    if (-not $value) { $value = $Default }
+    return $value
+}
+
 $script:ContainerName   = 'cigas-staging-db'
-$script:DatabaseName    = 'cigas_staging'
-$script:DatabaseUser    = 'postgres'
-$script:DatabasePassword = 'postgres'
-$script:DatabasePort    = 5432
+$script:DatabaseHost    = Get-EnvironmentSetting 'STAGING_DB_HOST' 'localhost'
+$script:DatabaseName    = Get-EnvironmentSetting 'STAGING_DB_NAME' 'cigas_staging'
+$script:DatabaseUser    = Get-EnvironmentSetting 'STAGING_DB_USER' 'postgres'
+$script:DatabasePassword = Get-EnvironmentSetting 'STAGING_DB_PASSWORD' 'postgres'
+$script:DatabasePort    = [int] (Get-EnvironmentSetting 'STAGING_DB_PORT' '5432')
 $script:DatabaseFolder  = Join-Path $RepoRoot 'src/Cigas.AutoSync.Infrastructure/Database'
 $script:ContainerDatabaseFolder = '/database'   # docker-compose mounts the Database folder here
-$script:ConnectionString = "Host=localhost;Port=$DatabasePort;Database=$DatabaseName;Username=$DatabaseUser;Password=$DatabasePassword"
+$script:ConnectionString = "Host=$DatabaseHost;Port=$DatabasePort;Database=$DatabaseName;Username=$DatabaseUser;Password=$DatabasePassword"
 
 function Write-Step([string] $Message) {
     Write-Host "==> $Message" -ForegroundColor Cyan
