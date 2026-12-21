@@ -68,7 +68,7 @@ internal sealed class GetAgentsQueryHandler(
 
     public async Task<Result<PagedResult<AgentListItem>>> Handle(GetAgentsQuery query, CancellationToken cancellationToken)
     {
-        IQueryable<VAgentOverview> agents = scope.Apply(db.VAgentOverviews.AsNoTracking()).ApplyFilter(query.Filter);
+        IQueryable<AgentOverview> agents = scope.Apply(db.AgentOverviews()).ApplyFilter(query.Filter);
 
         if (!string.IsNullOrWhiteSpace(query.SyncStatus))
         {
@@ -89,7 +89,7 @@ internal sealed class GetAgentsQueryHandler(
         int pageSize = query.ExportAll ? ExportLimit : query.PageSize ?? options.Value.Dashboard.DefaultPageSize;
         int page = query.ExportAll ? 1 : query.Page;
 
-        List<VAgentOverview> rows = await Sort(agents, query.Sort)
+        List<AgentOverview> rows = await Sort(agents, query.Sort)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
@@ -98,7 +98,7 @@ internal sealed class GetAgentsQueryHandler(
         return new PagedResult<AgentListItem>(items, page, pageSize, total);
     }
 
-    internal static AgentListItem ToItem(VAgentOverview a, string role, ISriLankaClock clock)
+    internal static AgentListItem ToItem(AgentOverview a, string role, ISriLankaClock clock)
     {
         var flags = new List<string>();
         if (a.FlagRejected == true) { flags.Add(AlertFlags.Rejected); }
@@ -113,7 +113,7 @@ internal sealed class GetAgentsQueryHandler(
             AllowedActionsCalculator.For(a.LastSyncStatus, agentStatus, a.RegistryStatus!, role));
     }
 
-    private static IQueryable<VAgentOverview> Sort(IQueryable<VAgentOverview> agents, string? sort)
+    private static IQueryable<AgentOverview> Sort(IQueryable<AgentOverview> agents, string? sort)
     {
         bool descending = sort?.StartsWith('-') == true;
         string field = (sort?.TrimStart('-') ?? string.Empty).ToLowerInvariant();

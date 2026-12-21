@@ -76,7 +76,7 @@ internal sealed class GetAgentDetailQueryHandler(
         }
 
         string officeId = query.OfficeId;
-        VAgentOverview overview = await db.VAgentOverviews.AsNoTracking().FirstAsync(a => a.OfficeId == officeId, cancellationToken);
+        AgentOverview overview = await db.AgentOverviews().FirstAsync(a => a.OfficeId == officeId, cancellationToken);
         AgentStatusCurrent? status = await db.AgentStatusCurrents.AsNoTracking().FirstOrDefaultAsync(s => s.OfficeId == officeId, cancellationToken);
 
         List<Batch> batches = await db.Batches.AsNoTracking()

@@ -18,7 +18,7 @@ public sealed record DashboardFilter
 
 internal static class DashboardFilterExtensions
 {
-    public static IQueryable<VAgentOverview> ApplyFilter(this IQueryable<VAgentOverview> agents, DashboardFilter filter)
+    public static IQueryable<AgentOverview> ApplyFilter(this IQueryable<AgentOverview> agents, DashboardFilter filter)
     {
         if (!string.IsNullOrWhiteSpace(filter.HeadOfficeId))
         {

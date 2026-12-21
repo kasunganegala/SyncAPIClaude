@@ -8,7 +8,7 @@ public interface IOfficeScope
 {
     IQueryable<AgentRegistry> Apply(IQueryable<AgentRegistry> agents);
 
-    IQueryable<VAgentOverview> Apply(IQueryable<VAgentOverview> agents);
+    IQueryable<AgentOverview> Apply(IQueryable<AgentOverview> agents);
 
     /// <summary>Fails with NotFound or Forbidden when the office is unknown or outside the user's scope.</summary>
     Task<Result<AgentRegistry>> EnsureAsync(string officeId, CancellationToken cancellationToken);
@@ -24,7 +24,7 @@ internal sealed class OfficeScope(IStagingDbContext db, IUserContext user) : IOf
         return scope is null ? agents : agents.Where(a => a.HeadOfficeId == scope);
     }
 
-    public IQueryable<VAgentOverview> Apply(IQueryable<VAgentOverview> agents)
+    public IQueryable<AgentOverview> Apply(IQueryable<AgentOverview> agents)
     {
         string? scope = ScopeHeadOfficeId;
         return scope is null ? agents : agents.Where(a => a.HeadOfficeId == scope);

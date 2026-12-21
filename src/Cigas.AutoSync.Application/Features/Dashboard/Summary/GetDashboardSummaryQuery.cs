@@ -57,7 +57,7 @@ internal sealed class GetDashboardSummaryQueryHandler(
         string? scopeId = user.Role == DashboardRoles.HeadOfficeUser ? user.HeadOfficeId : null;
 
         // Inactive offices are not counted (SAD 6.8.1).
-        var agents = await scope.Apply(db.VAgentOverviews.AsNoTracking())
+        var agents = await scope.Apply(db.AgentOverviews())
             .Where(a => a.RegistryStatus == AgentRegistryStatuses.Active)
             .ApplyFilter(query.Filter)
             .Select(a => new

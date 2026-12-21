@@ -44,8 +44,6 @@ public partial class StagingDbContext : DbContext
 
     public virtual DbSet<TallyCheck> TallyChecks { get; set; }
 
-    public virtual DbSet<VAgentOverview> VAgentOverviews { get; set; }
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AgentConfig>(entity =>
@@ -773,81 +771,6 @@ public partial class StagingDbContext : DbContext
                 .HasForeignKey(d => d.OfficeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_tally_checks_agent_registry");
-        });
-
-        modelBuilder.Entity<VAgentOverview>(entity =>
-        {
-            entity
-                .HasNoKey()
-                .ToView("v_agent_overview", "dash");
-
-            entity.Property(e => e.AgentStatus)
-                .HasMaxLength(20)
-                .HasColumnName("agent_status");
-            entity.Property(e => e.AgentStatusAt).HasColumnName("agent_status_at");
-            entity.Property(e => e.AgentVersion)
-                .HasMaxLength(20)
-                .HasColumnName("agent_version");
-            entity.Property(e => e.ConfigVersion).HasColumnName("config_version");
-            entity.Property(e => e.ConnectedSince).HasColumnName("connected_since");
-            entity.Property(e => e.DayClosedDate).HasColumnName("day_closed_date");
-            entity.Property(e => e.Difference)
-                .HasPrecision(18, 2)
-                .HasColumnName("difference");
-            entity.Property(e => e.FlagDelayed).HasColumnName("flag_delayed");
-            entity.Property(e => e.FlagMonthEndMissed).HasColumnName("flag_month_end_missed");
-            entity.Property(e => e.FlagNotClosed).HasColumnName("flag_not_closed");
-            entity.Property(e => e.FlagNotStarted).HasColumnName("flag_not_started");
-            entity.Property(e => e.FlagRejected).HasColumnName("flag_rejected");
-            entity.Property(e => e.HeadOfficeId)
-                .HasMaxLength(20)
-                .HasColumnName("head_office_id");
-            entity.Property(e => e.ImprestBalance)
-                .HasPrecision(18, 2)
-                .HasColumnName("imprest_balance");
-            entity.Property(e => e.LastBatchId)
-                .HasMaxLength(50)
-                .HasColumnName("last_batch_id");
-            entity.Property(e => e.LastBatchStatus)
-                .HasMaxLength(15)
-                .HasColumnName("last_batch_status");
-            entity.Property(e => e.LastError).HasColumnName("last_error");
-            entity.Property(e => e.LastHeartbeatAt).HasColumnName("last_heartbeat_at");
-            entity.Property(e => e.LastSyncAt).HasColumnName("last_sync_at");
-            entity.Property(e => e.LastSyncStatus)
-                .HasMaxLength(30)
-                .HasColumnName("last_sync_status");
-            entity.Property(e => e.LastTalliedAt).HasColumnName("last_tallied_at");
-            entity.Property(e => e.LatestTallyCheckedAt).HasColumnName("latest_tally_checked_at");
-            entity.Property(e => e.LatestTallyStatus)
-                .HasMaxLength(30)
-                .HasColumnName("latest_tally_status");
-            entity.Property(e => e.Location)
-                .HasMaxLength(150)
-                .HasColumnName("location");
-            entity.Property(e => e.OfficeId)
-                .HasMaxLength(20)
-                .HasColumnName("office_id");
-            entity.Property(e => e.OfficeName)
-                .HasMaxLength(150)
-                .HasColumnName("office_name");
-            entity.Property(e => e.OfficeType)
-                .HasMaxLength(10)
-                .HasColumnName("office_type");
-            entity.Property(e => e.PendingCommandId).HasColumnName("pending_command_id");
-            entity.Property(e => e.PendingCommandType)
-                .HasMaxLength(20)
-                .HasColumnName("pending_command_type");
-            entity.Property(e => e.PendingCount).HasColumnName("pending_count");
-            entity.Property(e => e.RegistryStatus)
-                .HasMaxLength(10)
-                .HasColumnName("registry_status");
-            entity.Property(e => e.SummaryBalance)
-                .HasPrecision(18, 2)
-                .HasColumnName("summary_balance");
-            entity.Property(e => e.Transport)
-                .HasMaxLength(10)
-                .HasColumnName("transport");
         });
         modelBuilder.HasSequence<int>("config_version_seq", "cfg");
 

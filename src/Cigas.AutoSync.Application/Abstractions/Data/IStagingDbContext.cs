@@ -40,7 +40,6 @@ public interface IStagingDbContext
 
     DbSet<TallyCheck> TallyChecks { get; }
 
-    DbSet<VAgentOverview> VAgentOverviews { get; }
 
     DatabaseFacade Database { get; }
 

@@ -10,3 +10,4 @@ global using Cigas.AutoSync.Domain.Errors;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
+global using Cigas.AutoSync.Application.ReadModels;
