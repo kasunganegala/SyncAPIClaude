@@ -5,7 +5,7 @@ name: cigas-autosync
 
 services:
   staging-db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine3.25
     container_name: cigas-staging-db
     restart: unless-stopped
     environment:
@@ -17,7 +17,8 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - staging-db-data:/var/lib/postgresql/data
+      # PostgreSQL 18+ images keep data in /var/lib/postgresql/<major>/docker, so the volume mounts the parent folder.
+      - staging-db-data:/var/lib/postgresql
       - ./src/Cigas.AutoSync.Infrastructure/Database:/database:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d cigas_staging"]
