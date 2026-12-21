@@ -34,7 +34,7 @@ Both use the PostgreSQL database in Docker. The project does not build Docker im
 7. **Start the Web API.** Run `dotnet run --project src/Cigas.AutoSync.WebApi --launch-profile https`. It listens on https://localhost:7225 and http://localhost:5013.
 8. **Start the Agent Gateway** in a second terminal: `dotnet run --project src/Cigas.AutoSync.AgentGateway`. In Development it listens for agents on port 8443 and for Web API calls on port 7300.
 9. **Check it works.**
-   - Open https://localhost:7225/swagger (Development only).
+   - Open https://localhost:7225/scalar for the Scalar API reference, which is built from the OpenAPI document at https://localhost:7225/openapi/v1.json (both Development only).
    - Open https://localhost:7225/health: every check, including `agent-gateway`, should be `Healthy`.
    - Sign in at `POST /api/v1/dashboard/auth/login` with a development login.
    - Enrol a test agent at `POST /api/v1/enrol` with a development enrolment code. The first enrolment creates the development agent CA at `.devcerts/cigas-dev-agent-ca.pfx` in the repository root (`AGENT_DEVELOPMENT_CA_PATH`), which the gateway also reads. Logs go to `logs/` in the repository root (`LOG_DIRECTORY`).
@@ -61,7 +61,7 @@ Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the 
    dotnet publish src/Cigas.AutoSync.WebApi -c Release -o C:\cigas\api -p:EnvironmentName=Development
    Copy-Item .env C:\cigas\.env
    ```
-   The published `web.config` uses in-process hosting, and `EnvironmentName=Development` adds `ASPNETCORE_ENVIRONMENT=Development` to it, which turns on Swagger and the development agent CA. The repository's `.env` already has what a local IIS site needs: the Docker database, `gateway-1` at `http://localhost:7300/`, and certificate header forwarding turned off (see [How the Web API reads agent certificates under IIS](#how-the-web-api-reads-agent-certificates-under-iis)). For QA, UAT or production, copy that environment's `.env` instead and publish with its environment name.
+   The published `web.config` uses in-process hosting, and `EnvironmentName=Development` adds `ASPNETCORE_ENVIRONMENT=Development` to it, which turns on the OpenAPI document, the Scalar UI and the development agent CA. The repository's `.env` already has what a local IIS site needs: the Docker database, `gateway-1` at `http://localhost:7300/`, and certificate header forwarding turned off (see [How the Web API reads agent certificates under IIS](#how-the-web-api-reads-agent-certificates-under-iis)). For QA, UAT or production, copy that environment's `.env` instead and publish with its environment name.
 4. **Create a self-signed HTTPS certificate** in an elevated PowerShell:
    ```powershell
    $cert = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My -FriendlyName 'CIGAS AutoSync local'
@@ -95,7 +95,7 @@ Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the 
     netsh http delete sslcert ipport=0.0.0.0:7225
     netsh http add sslcert ipport=0.0.0.0:7225 certhash=<hash> appid=<app id> certstorename=MY clientcertnegotiation=enable
     ```
-11. **Start the site and check it.** Open https://localhost:7225/health and https://localhost:7225/swagger. The `agent-gateway` check reports `Degraded` until the gateway service is running (steps 12 and 13).
+11. **Start the site and check it.** Open https://localhost:7225/health and https://localhost:7225/scalar. The `agent-gateway` check reports `Degraded` until the gateway service is running (steps 12 and 13).
 12. **Publish the Agent Gateway:**
     ```powershell
     dotnet publish src/Cigas.AutoSync.AgentGateway -c Release -o C:\cigas\agent-gateway
@@ -126,7 +126,7 @@ Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the 
 | `src/Cigas.AutoSync.Domain` | Entities (scaffolded), result pattern, errors, constants |
 | `src/Cigas.AutoSync.Application` | CQRS commands, queries and handlers (no MediatR), validation, services |
 | `src/Cigas.AutoSync.Infrastructure` | EF Core (Npgsql), Staging DB SQL (`Database/Schema`, `Database/Seed`), security, background jobs, health checks |
-| `src/Cigas.AutoSync.WebApi` | Minimal API endpoints (`Endpoints/SyncApiEndpoints.cs`, `ConfigManagerEndpoints.cs`, `DashboardEndpoints.cs` including dashboard login), SignalR hub, auth, ProblemDetails |
+| `src/Cigas.AutoSync.WebApi` | Minimal API endpoints (`Endpoints/SyncApiEndpoints.cs`, `ConfigManagerEndpoints.cs`, `DashboardEndpoints.cs` including dashboard login), SignalR hub, auth, ProblemDetails, OpenAPI document (Microsoft.AspNetCore.OpenApi) and Scalar UI |
 | `src/Cigas.AutoSync.AgentGateway` | Agent Gateway host: TLS command channel (port 8443) and internal API (port 7300) |
 | `tests/*.UnitTests` | Unit test projects with empty test classes |
 
@@ -180,7 +180,7 @@ The `.env` file in the repository root holds the values that differ between envi
 
 | Name | Used by | Development | What changes in QA, UAT and production |
 | --- | --- | --- | --- |
-| `ASPNETCORE_ENVIRONMENT` | API, gateway | `Development` | `QA`, `UAT` or `Production` (turns off Swagger and the development CA) |
+| `ASPNETCORE_ENVIRONMENT` | API, gateway | `Development` | `QA`, `UAT` or `Production` (turns off the OpenAPI document, Scalar and the development CA) |
 | `STAGING_DB_HOST`, `STAGING_DB_PORT`, `STAGING_DB_NAME`, `STAGING_DB_USER`, `STAGING_DB_PASSWORD` | API, gateway, docker-compose, scripts | Docker database, `postgres` / `postgres` | The environment's database server and application login |
 | `STAGING_DB_OPTIONS` | API, gateway | `Include Error Detail=true` | Empty, or options such as `SSL Mode=Require` |
 | `ALLOWED_HOSTS` | API | `*` | The API's host names, separated by `;` |
