@@ -33,6 +33,9 @@ public static class SyncApiEndpoints
             .RequireRateLimiting(RateLimitPolicies.PerOffice);
         agent.WithRequestTimeout(RequestTimeoutPolicies.SyncApi);
 
+        // Agent certificate: receives a batch, checks its control totals and content hash, and stores it. Body: the
+        // batch JSON (gzip when Content-Encoding is gzip); the office comes from the certificate. Returns 201 with a
+        // receipt, 200 with the original receipt for a duplicate, or a problem if rejected.
         agent.MapPost(Routes.Batches, SubmitBatchAsync)
             .WithName(EndpointNames.SubmitBatch)
             .WithSummary(EndpointSummaries.SubmitBatch)
@@ -47,23 +50,33 @@ public static class SyncApiEndpoints
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
+        // Agent certificate: records the agent's status. Body: versions, last confirmed sequence, pending count, failed
+        // attempts, last error, stopping flag and latest tally result. Returns 200 with recent batch statuses, next sync
+        // time, config version and pending commands.
         agent.MapPost(Routes.Heartbeat, RecordHeartbeatAsync)
             .WithName(EndpointNames.Heartbeat)
             .WithSummary(EndpointSummaries.Heartbeat)
             .Produces<HeartbeatResponse>()
             .ProducesValidationProblem();
 
+        // Agent certificate: reads one batch of the calling office. Route: batchId is the batch ID the agent sent.
+        // Returns 200 with the status and receipt, or 404 if unknown or another office's batch.
         agent.MapGet(Routes.BatchById, GetBatchStatusAsync)
             .WithName(EndpointNames.GetBatch)
             .WithSummary(EndpointSummaries.GetBatch)
             .Produces<BatchStatusResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Agent certificate: pull fallback for agents without a command connection. No inputs; the office comes from the
+        // certificate. Returns 200 with the effective settings, next sync time and pending commands.
         agent.MapGet(Routes.Config, GetConfigAsync)
             .WithName(EndpointNames.GetAgentConfig)
             .WithSummary(EndpointSummaries.GetAgentConfig)
             .Produces<AgentConfigResponse>();
 
+        // No certificate needed: registers an agent once and issues its client certificate. Body: officeId,
+        // enrolmentCode (one-time code from CIGAS Web) and agentVersion. Returns 201 with the PKCS#12 certificate, its
+        // password, thumbprint, expiry and the CA certificate, or a problem if the code is wrong, expired or used.
         group.MapPost(Routes.Enrol, EnrolAsync)
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.Enrolment)

@@ -21,6 +21,8 @@ public static class DashboardAuthEndpoints
     {
         RouteGroupBuilder group = app.MapGroup(Routes.Group).WithTags(EndpointTags.DashboardAuth);
 
+        // Signs a dashboard user in. Body: userName and password. Returns 200 with the user's ID, name, display name and
+        // role and sets the session cookie; 401 if the credentials are wrong or 403 if the account is locked.
         group.MapPost(Routes.Login, LoginAsync)
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.Login)
@@ -28,11 +30,14 @@ public static class DashboardAuthEndpoints
             .Produces<DashboardUserInfo>().ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden);
 
+        // Signs the user out and clears the session cookie. No inputs. Returns 204.
         group.MapPost(Routes.Logout, LogoutAsync)
             .RequireAuthorization(PolicyNames.DashboardViewer)
             .WithName(EndpointNames.Logout).WithSummary(EndpointSummaries.Logout)
             .Produces(StatusCodes.Status204NoContent);
 
+        // Reads the signed-in user from the session cookie. No inputs. Returns 200 with ID, name, display name, role and
+        // head office scope, or 401 if not signed in.
         group.MapGet(Routes.Me, GetMe)
             .RequireAuthorization(PolicyNames.DashboardViewer)
             .WithName(EndpointNames.Me).WithSummary(EndpointSummaries.Me)

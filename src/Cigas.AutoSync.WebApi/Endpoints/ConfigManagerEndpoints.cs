@@ -29,38 +29,58 @@ public static class ConfigManagerEndpoints
             .WithTags(EndpointTags.ConfigManager)
             .RequireAuthorization(PolicyNames.DashboardActor);
 
+        // Reads the current global Sync Agent settings. No inputs. Returns 200 with the settings, version and last
+        // change, or 404 if none exist yet.
         group.MapGet(Routes.GlobalConfig, GetGlobalAsync)
             .WithName(EndpointNames.GetGlobalConfig).WithSummary(EndpointSummaries.GetGlobalConfig)
             .Produces<GlobalConfigResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Administrators only: saves a new version of the global settings and pushes it to every active agent. Body:
+        // settings (the full global settings) and reason (audit text). Returns 200 with the new version and commands
+        // queued, or 400 if a setting is invalid.
         group.MapPut(Routes.GlobalConfig, UpdateGlobalAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.UpdateGlobalConfig).WithSummary(EndpointSummaries.UpdateGlobalConfig)
             .Produces<ConfigChangeResult>().ProducesValidationProblem();
 
+        // Reads the settings one office actually uses (global settings plus its override). Route: officeId is the
+        // office. Returns 200 with each effective value and its source, or 404 if the office is unknown or out of scope.
         group.MapGet(Routes.OfficeConfig, GetOfficeAsync)
             .WithName(EndpointNames.GetOfficeConfig).WithSummary(EndpointSummaries.GetOfficeConfig)
             .Produces<OfficeConfigResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Administrators only: sets or clears an office's override and pushes it to that agent. Route: officeId is the
+        // office; body: settings (only the overridden values, empty clears) and reason (audit text). Returns 200 with
+        // the new version, 400 if invalid, or 404 if unknown.
         group.MapPut(Routes.OfficeConfig, SetOfficeOverrideAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.SetOfficeOverride).WithSummary(EndpointSummaries.SetOfficeOverride)
             .Produces<ConfigChangeResult>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Queues one command (CONFIG_PUSH, SYNC_NOW, RESYNC, UPDATE_AGENT or PING) for one agent. Route: officeId is the
+        // target; body: type, reason, mode (SYNC_NOW: RETRY or FORCE) and agentVersion/downloadUrl/fileHash
+        // (UPDATE_AGENT). Returns 202 with the command ID, or 400/403/404.
         group.MapPost(Routes.AgentCommands, SendCommandAsync)
             .WithName(EndpointNames.SendAgentCommand).WithSummary(EndpointSummaries.SendAgentCommand)
             .Produces<CommandQueuedResponse>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Administrators only: queues the same command for all active agents or one head office group. Body: type,
+        // headOfficeId (null for all), reason and the same options as a single command. Returns 202 with the broadcast
+        // ID and commands queued, or 400 if invalid.
         group.MapPost(Routes.Broadcast, BroadcastAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.BroadcastCommand).WithSummary(EndpointSummaries.BroadcastCommand)
             .Produces<BroadcastQueuedResponse>(StatusCodes.Status202Accepted).ProducesValidationProblem();
 
+        // Reads the delivery status of a command. Route: commandId is the ID returned when it was queued. Returns 200
+        // with status, attempts, times and the agent's reply, or 404.
         group.MapGet(Routes.CommandById, GetCommandAsync)
             .WithName(EndpointNames.GetCommand).WithSummary(EndpointSummaries.GetCommand)
             .Produces<CommandStatusResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Pings one agent and waits up to 10 seconds for its reply. Route: officeId is the agent. Returns 200 saying
+        // whether it responded, with its version and last confirmed sequence, or 404.
         group.MapPost(Routes.Ping, PingAsync)
             .WithName(EndpointNames.PingAgent).WithSummary(EndpointSummaries.PingAgent)
             .Produces<PingResponse>().ProducesProblem(StatusCodes.Status404NotFound);

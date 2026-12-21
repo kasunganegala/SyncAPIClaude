@@ -37,54 +37,78 @@ public static class DashboardEndpoints
             .WithTags(EndpointTags.Dashboard)
             .RequireAuthorization(PolicyNames.DashboardViewer);
 
+        // Builds the dashboard header for the user's offices. Query: date (business date, default today), headOfficeId,
+        // officeType, agentStatus and q (search). Returns 200 with KPI tiles, counts per status and flag, and today's
+        // slot progress.
         group.MapGet(Routes.Summary, GetSummaryAsync)
             .WithName(EndpointNames.DashboardSummary).WithSummary(EndpointSummaries.DashboardSummary)
             .Produces<DashboardSummaryResponse>();
 
+        // Totals the rows synced for the user's offices. Query: period (today or month). Returns 200 with the total,
+        // today's rows, change against yesterday and a 14-day series.
         group.MapGet(Routes.RowStats, GetRowStatsAsync)
             .WithName(EndpointNames.DashboardRowStats).WithSummary(EndpointSummaries.DashboardRowStats)
             .Produces<RowStatsResponse>().ProducesValidationProblem();
 
+        // Ranks the user's offices. Query: metric (rows or failures), period (today or month) and n (how many). Returns
+        // 200 with the top offices.
         group.MapGet(Routes.TopAgents, GetTopAgentsAsync)
             .WithName(EndpointNames.DashboardTopAgents).WithSummary(EndpointSummaries.DashboardTopAgents)
             .Produces<TopAgentsResponse>().ProducesValidationProblem();
 
+        // Lists the user's offices with filters, sorting and paging. Query: the summary filters plus syncStatus, flag,
+        // sort, page and pageSize. Returns 200 with one page of rows, each with its allowed actions.
         group.MapGet(Routes.Agents, GetAgentsAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgents).WithSummary(EndpointSummaries.DashboardAgents)
             .Produces<PagedResult<AgentListItem>>().ProducesValidationProblem();
 
+        // Exports the filtered agent list as CSV. Query: the same filters and sort as the agent list (no paging).
+        // Returns 200 with the CSV file.
         group.MapGet(Routes.AgentsExport, ExportAgentsAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgentsExport).WithSummary(EndpointSummaries.DashboardAgentsExport)
             .Produces(StatusCodes.Status200OK, contentType: ContentTypes.Csv);
 
+        // Reads everything about one office. Route: officeId is the office. Returns 200 with status, registry data,
+        // recent batches, heartbeats, tally checks and commands, or 404.
         group.MapGet(Routes.AgentDetail, GetAgentDetailAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgentDetail).WithSummary(EndpointSummaries.DashboardAgentDetail)
             .Produces<AgentDetailResponse>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status403Forbidden);
 
+        // Data for the Check dialog. Route: officeId is the office. Returns 200 with its oldest batch not yet applied
+        // and that batch's Sync Engine state, or 404 if none.
         group.MapGet(Routes.ReceivedBatch, GetReceivedBatchAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardReceivedBatch).WithSummary(EndpointSummaries.DashboardReceivedBatch)
             .Produces<ReceivedBatchResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Runs a row action (RETRY, CHECK, FORCE_SYNC, CHECK_STATUS or RECONFIG_PUSH) for one office. Route: officeId;
+        // body: action and reason (audit text). Returns 202 with the command ID, 400 if not allowed now, 403 if out of
+        // scope, or 404.
         group.MapPost(Routes.AgentAction, PostActionAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardAgentAction).WithSummary(EndpointSummaries.DashboardAgentAction)
             .Produces<AgentActionResponse>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status403Forbidden);
 
+        // Runs one action for up to 200 offices, skipping those where it is not allowed. Body: officeIds, action and
+        // reason. Returns 202 with the commands queued and the offices skipped with reasons.
         group.MapPost(Routes.BulkAction, PostBulkActionAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardBulkAction).WithSummary(EndpointSummaries.DashboardBulkAction)
             .Produces<BulkActionResponse>(StatusCodes.Status202Accepted).ProducesValidationProblem();
 
+        // Reads the delivery status of an action's command. Route: commandId is the ID the action returned. Returns 200
+        // with status, attempts, times and the agent's reply, or 404.
         group.MapGet(Routes.ActionStatus, GetActionStatusAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardActionStatus).WithSummary(EndpointSummaries.DashboardActionStatus)
             .Produces<CommandStatusResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Lists audit entries, newest first. Query: officeId, action, userName, from and to (business dates), page and
+        // pageSize. Returns 200 with one page of entries.
         group.MapGet(Routes.AuditLog, GetAuditLogAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.DashboardAuditLog).WithSummary(EndpointSummaries.DashboardAuditLog)
