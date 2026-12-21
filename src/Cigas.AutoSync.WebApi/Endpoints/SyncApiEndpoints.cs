@@ -76,6 +76,14 @@ public static class SyncApiEndpoints
         return app;
     }
 
+    /// <summary>
+    /// POST /api/v1/batches (agent certificate): receives a batch from an agent, checks its control totals and content hash, and stores it for the Sync Engine.
+    /// Returns 201 with a receipt for a new batch, 200 with the original receipt if the batch was already received, or a problem response if it is rejected.
+    /// </summary>
+    /// <param name="http">Current request; the body is the batch JSON (gzip when Content-Encoding is gzip) and the calling office comes from the client certificate.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="options">Sync API settings, used for the maximum body size.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Created<BatchReceipt>, Ok<BatchReceipt>, ProblemHttpResult>> SubmitBatchAsync(
         HttpContext http,
         ICommandHandler<SubmitBatchCommand, SubmitBatchResult> handler,
@@ -104,6 +112,14 @@ public static class SyncApiEndpoints
             : TypedResults.Created(string.Format(CultureInfo.InvariantCulture, Routes.BatchLocation, Uri.EscapeDataString(receipt.BatchId)), receipt);
     }
 
+    /// <summary>
+    /// POST /api/v1/heartbeat (agent certificate): records the agent's status (version, pending count, last error, latest tally check).
+    /// Returns 200 with the status of the office's recent batches, the next sync time, the config version and any pending commands.
+    /// </summary>
+    /// <param name="http">Current request; the calling office is read from its client certificate.</param>
+    /// <param name="request">Body: agent and config version, last confirmed sequence, pending count, failed attempts, last error, whether the agent is stopping, and the latest tally result.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<HeartbeatResponse>, ProblemHttpResult>> RecordHeartbeatAsync(
         HttpContext http,
         HeartbeatRequest request,
@@ -114,6 +130,14 @@ public static class SyncApiEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/batches/{batchId} (agent certificate): reads the status of one batch sent by the calling office.
+    /// Returns 200 with the status and the receipt, or 404 if the batch is unknown or belongs to another office.
+    /// </summary>
+    /// <param name="http">Current request; the calling office is read from its client certificate.</param>
+    /// <param name="batchId">ID of the batch, as sent by the agent.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<BatchStatusResponse>, ProblemHttpResult>> GetBatchStatusAsync(
         HttpContext http,
         string batchId,
@@ -124,6 +148,13 @@ public static class SyncApiEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/config (agent certificate): pull fallback for agents without a live command connection.
+    /// Returns 200 with the office's effective settings, the next sync time and any pending commands.
+    /// </summary>
+    /// <param name="http">Current request; the calling office is read from its client certificate.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<AgentConfigResponse>, ProblemHttpResult>> GetConfigAsync(
         HttpContext http,
         IQueryHandler<GetAgentConfigQuery, AgentConfigResponse> handler,
@@ -133,6 +164,13 @@ public static class SyncApiEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// POST /api/v1/enrol (no certificate yet): registers an agent once with a one-time enrolment code and issues its client certificate.
+    /// Returns 201 with the certificate and private key (PKCS#12, base64), its password, thumbprint and expiry, and the CA certificate to pin; or a problem response if the code is wrong, expired or already used.
+    /// </summary>
+    /// <param name="request">Body: <c>officeId</c> is the office being enrolled; <c>enrolmentCode</c> is the one-time code issued through CIGAS Web; <c>agentVersion</c> is the installed agent version.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Created<EnrolAgentResponse>, ProblemHttpResult>> EnrolAsync(
         EnrolRequest request,
         ICommandHandler<EnrolAgentCommand, EnrolAgentResponse> handler,

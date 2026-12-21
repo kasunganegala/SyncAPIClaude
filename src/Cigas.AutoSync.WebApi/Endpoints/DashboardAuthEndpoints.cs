@@ -41,6 +41,14 @@ public static class DashboardAuthEndpoints
         return app;
     }
 
+    /// <summary>
+    /// POST /api/v1/dashboard/auth/login: checks a dashboard user's name and password and starts a session.
+    /// Returns 200 with the user's ID, name, display name and role, and sets the HTTP-only session cookie; 401 if the credentials are wrong, or 403 if the account is locked.
+    /// </summary>
+    /// <param name="request">Body: <c>userName</c> and <c>password</c> of the dashboard user.</param>
+    /// <param name="http">Current request, used to sign in and set the cookie.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<DashboardUserInfo>, ProblemHttpResult>> LoginAsync(
         LoginRequest request,
         HttpContext http,
@@ -72,6 +80,13 @@ public static class DashboardAuthEndpoints
         return TypedResults.Ok(user);
     }
 
+    /// <summary>
+    /// POST /api/v1/dashboard/auth/logout: ends the session and clears the session cookie.
+    /// Returns 204.
+    /// </summary>
+    /// <param name="http">Current request, used to sign out.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<NoContent> LogoutAsync(HttpContext http, ICommandHandler<LogoutCommand> handler, CancellationToken cancellationToken)
     {
         await handler.Handle(new LogoutCommand(), cancellationToken);
@@ -79,6 +94,11 @@ public static class DashboardAuthEndpoints
         return TypedResults.NoContent();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/auth/me: reads the signed-in user from the session cookie.
+    /// Returns 200 with the user's ID, name, display name, role and head office scope, or 401 if there is no session.
+    /// </summary>
+    /// <param name="user">The signed-in user from the session cookie.</param>
     private static Ok<DashboardUserInfo> GetMe(ClaimsPrincipal user) =>
         TypedResults.Ok(new DashboardUserInfo(
             int.Parse(user.FindFirstValue(ClaimNames.UserId) ?? "0", CultureInfo.InvariantCulture),

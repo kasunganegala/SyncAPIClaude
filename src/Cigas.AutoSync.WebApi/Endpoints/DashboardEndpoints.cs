@@ -93,6 +93,13 @@ public static class DashboardEndpoints
         return app;
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/summary: builds the dashboard header for the offices the user can see.
+    /// Returns 200 with the KPI tiles, counts per last sync status, agent status and alert flag, and progress of today's sync slots.
+    /// </summary>
+    /// <param name="filter">Query: <c>date</c> is the business date (default today); <c>headOfficeId</c>, <c>officeType</c> and <c>agentStatus</c> filter the offices; <c>q</c> searches office ID, name or location.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<DashboardSummaryResponse>, ProblemHttpResult>> GetSummaryAsync(
         [AsParameters] FilterParameters filter,
         IQueryHandler<GetDashboardSummaryQuery, DashboardSummaryResponse> handler,
@@ -102,6 +109,13 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/stats/rows: totals the rows synced for the user's offices.
+    /// Returns 200 with the total for the period, today's rows, the change against the previous day and a 14-day series.
+    /// </summary>
+    /// <param name="period">Query: <c>today</c> (default) or <c>month</c>.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<RowStatsResponse>, ProblemHttpResult>> GetRowStatsAsync(
         string? period, IQueryHandler<GetRowStatsQuery, RowStatsResponse> handler, CancellationToken cancellationToken)
     {
@@ -109,6 +123,15 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/stats/top: ranks the user's offices by rows synced or by failures.
+    /// Returns 200 with the top offices for the chosen metric and period.
+    /// </summary>
+    /// <param name="metric">Query: <c>rows</c> or <c>failures</c>.</param>
+    /// <param name="period">Query: <c>today</c> (default) or <c>month</c>.</param>
+    /// <param name="n">Query: how many offices to return (default and maximum come from the dashboard settings).</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<TopAgentsResponse>, ProblemHttpResult>> GetTopAgentsAsync(
         string? metric, string? period, int? n, IQueryHandler<GetTopAgentsQuery, TopAgentsResponse> handler, CancellationToken cancellationToken)
     {
@@ -117,6 +140,13 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/agents: lists the user's offices, one row per agent, with filters, sorting and paging.
+    /// Returns 200 with one page of rows; each row includes its status, flags and which actions are allowed.
+    /// </summary>
+    /// <param name="parameters">Query: the summary filters (<c>date</c>, <c>headOfficeId</c>, <c>officeType</c>, <c>agentStatus</c>, <c>q</c>) plus <c>syncStatus</c> and <c>flag</c> filters, <c>sort</c> (column, prefix - for descending), <c>page</c> and <c>pageSize</c>.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<PagedResult<AgentListItem>>, ProblemHttpResult>> GetAgentsAsync(
         [AsParameters] AgentListParameters parameters,
         IQueryHandler<GetAgentsQuery, PagedResult<AgentListItem>> handler,
@@ -126,6 +156,13 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/agents/export: exports the filtered agent list as a CSV file (all matching rows, not one page).
+    /// Returns 200 with the CSV file.
+    /// </summary>
+    /// <param name="parameters">Query: the same filters and sorting as the agent list; paging is ignored.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ExportAgentsAsync(
         [AsParameters] AgentListParameters parameters,
         IQueryHandler<GetAgentsQuery, PagedResult<AgentListItem>> handler,
@@ -149,6 +186,13 @@ public static class DashboardEndpoints
         return TypedResults.File(Encoding.UTF8.GetBytes(csv.ToString()), ContentTypes.Csv, ContentTypes.CsvFileName);
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/agents/{officeId}: reads everything about one office for the detail view.
+    /// Returns 200 with the office's status, registry data, recent batches, heartbeats, tally checks and commands, or 404 if the office is unknown or outside the user's scope.
+    /// </summary>
+    /// <param name="officeId">Office ID of the agent.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<AgentDetailResponse>, ProblemHttpResult>> GetAgentDetailAsync(
         string officeId, IQueryHandler<GetAgentDetailQuery, AgentDetailResponse> handler, CancellationToken cancellationToken)
     {
@@ -156,6 +200,13 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/agents/{officeId}/received-batch: reads the office's oldest batch not yet applied to Central DB, for the Check dialog.
+    /// Returns 200 with the batch, its control totals and its Sync Engine state (queued, processing, held or rejected), or 404 if the office is unknown or has no such batch.
+    /// </summary>
+    /// <param name="officeId">Office ID of the agent.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<ReceivedBatchResponse>, ProblemHttpResult>> GetReceivedBatchAsync(
         string officeId, IQueryHandler<GetReceivedBatchQuery, ReceivedBatchResponse> handler, CancellationToken cancellationToken)
     {
@@ -163,6 +214,14 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// POST /api/v1/dashboard/agents/{officeId}/actions: runs a row action (RETRY, CHECK, FORCE_SYNC, CHECK_STATUS or RECONFIG_PUSH) for one office, usually by queuing a command.
+    /// Returns 202 with the command ID and status, 400 if the action is not allowed for the office's current state, 403 if the office is outside the user's scope, or 404 if it is unknown.
+    /// </summary>
+    /// <param name="officeId">Office ID of the agent.</param>
+    /// <param name="request">Body: <c>action</c> is the action name; <c>reason</c> is kept in the audit log.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Accepted<AgentActionResponse>, ProblemHttpResult>> PostActionAsync(
         string officeId,
         AgentActionRequest request,
@@ -174,6 +233,13 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Accepted((string?)null, result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// POST /api/v1/dashboard/agents/actions/bulk: runs one action for up to 200 offices; offices where it is not allowed are skipped.
+    /// Returns 202 with the commands queued and the offices skipped, with the reason for each.
+    /// </summary>
+    /// <param name="request">Body: <c>officeIds</c> lists the offices; <c>action</c> is the action name; <c>reason</c> is kept in the audit log.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Accepted<BulkActionResponse>, ProblemHttpResult>> PostBulkActionAsync(
         BulkActionRequest request,
         ICommandHandler<PostBulkActionCommand, BulkActionResponse> handler,
@@ -184,6 +250,13 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Accepted((string?)null, result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/actions/{commandId}: reads the delivery status of the command an action queued.
+    /// Returns 200 with the status, attempts, timestamps and the agent's reply, or 404 if it is unknown or outside the user's scope.
+    /// </summary>
+    /// <param name="commandId">ID of the command returned by the action.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<CommandStatusResponse>, ProblemHttpResult>> GetActionStatusAsync(
         Guid commandId, IQueryHandler<GetCommandStatusQuery, CommandStatusResponse> handler, CancellationToken cancellationToken)
     {
@@ -191,6 +264,19 @@ public static class DashboardEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     }
 
+    /// <summary>
+    /// GET /api/v1/dashboard/audit-log: lists audit entries (actions, configuration changes, commands, logins), newest first.
+    /// Returns 200 with one page of entries.
+    /// </summary>
+    /// <param name="officeId">Query: only entries for this office.</param>
+    /// <param name="action">Query: only entries with this action, for example DASHBOARD_ACTION.</param>
+    /// <param name="userName">Query: only entries by this user.</param>
+    /// <param name="from">Query: first business date to include.</param>
+    /// <param name="to">Query: last business date to include.</param>
+    /// <param name="page">Query: page number, starting at 1.</param>
+    /// <param name="pageSize">Query: entries per page.</param>
+    /// <param name="handler">Application handler that runs the request.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects or the request times out.</param>
     private static async Task<Results<Ok<PagedResult<AuditLogItem>>, ProblemHttpResult>> GetAuditLogAsync(
         string? officeId, string? action, string? userName, DateOnly? from, DateOnly? to, int? page, int? pageSize,
         IQueryHandler<GetAuditLogQuery, PagedResult<AuditLogItem>> handler,
