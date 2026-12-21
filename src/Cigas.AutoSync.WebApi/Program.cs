@@ -37,7 +37,7 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwaggerDocument();
+    app.MapApiReference();
 }
 
 if (app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<SyncApiConfigurations>>().Value.AgentAuthentication.AllowForwardedCertificate)

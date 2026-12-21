@@ -11,17 +11,20 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 
 namespace Cigas.AutoSync.WebApi;
 
-/// <summary>Registers the presentation layer: authentication, authorisation, problem details, rate limits, SignalR and Swagger.</summary>
+/// <summary>Registers the presentation layer: authentication, authorisation, problem details, rate limits, SignalR and the OpenAPI document.</summary>
 public static class DependencyInjection
 {
-    /// <summary>Swagger document (Development only).</summary>
-    private static class SwaggerDocument
+    /// <summary>
+    /// OpenAPI document (Microsoft.AspNetCore.OpenApi) and the Scalar API reference UI, both Development only.
+    /// The document is served at /openapi/v1.json and Scalar at /scalar.
+    /// </summary>
+    private static class ApiDocument
     {
         public const string Name = "v1";
-        public const string Endpoint = "/swagger/v1/swagger.json";
         public const string Title = "CIGAS Auto Sync API";
         public const string Description = "Sync API (SAD 6.6), Configuration Manager API (SAD 6.9) and Operations Dashboard API (SAD 6.8).";
     }
@@ -53,26 +56,25 @@ public static class DependencyInjection
             options.PayloadSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
         services.AddScoped<IDashboardEventSink, SignalRDashboardEventSink>();
 
-        services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen(options =>
+        services.AddOpenApi(ApiDocument.Name, options => options.AddDocumentTransformer((document, _, _) =>
         {
-            options.SwaggerDoc(SwaggerDocument.Name, new OpenApiInfo
+            document.Info = new OpenApiInfo
             {
-                Title = SwaggerDocument.Title,
-                Version = SwaggerDocument.Name,
-                Description = SwaggerDocument.Description
-            });
-            options.CustomSchemaIds(type => type.FullName?.Replace('+', '.'));
-        });
+                Title = ApiDocument.Title,
+                Version = ApiDocument.Name,
+                Description = ApiDocument.Description
+            };
+            return Task.CompletedTask;
+        }));
 
         return services;
     }
 
-    /// <summary>Serves the Swagger document and UI (call in Development only).</summary>
-    public static WebApplication UseSwaggerDocument(this WebApplication app)
+    /// <summary>Maps the OpenAPI document and the Scalar API reference UI (call in Development only).</summary>
+    public static WebApplication MapApiReference(this WebApplication app)
     {
-        app.UseSwagger();
-        app.UseSwaggerUI(options => options.SwaggerEndpoint(SwaggerDocument.Endpoint, SwaggerDocument.Title));
+        app.MapOpenApi();
+        app.MapScalarApiReference(options => options.WithTitle(ApiDocument.Title));
         return app;
     }
 
