@@ -156,7 +156,15 @@ The SQL files in `src/Cigas.AutoSync.Infrastructure/Database/Schema` are the sou
 2. `./scripts/Push-DatabaseSchema.ps1 -Recreate`
 3. `./scripts/Scaffold-DbContext.ps1` (regenerates `Domain/Entities` and `Infrastructure/Persistence/StagingDbContext.cs`; hand-written code lives in `StagingDbContext.Custom.cs`).
 
-What each script does is described under [Scripts](#scripts).
+| Script | What it does |
+| --- | --- |
+| `Start-DevDatabase.ps1` / `Stop-DevDatabase.ps1` | Start or stop the PostgreSQL container (`-RemoveData` deletes the volume) |
+| `Push-DatabaseSchema.ps1` | Apply the schema: `001_schemas.sql`, then the table files in `Schema/Sync Tables`, `Cfg Tables`, `Dashboard Tables` and `Audit Tables` (one file per table, named after the table) in foreign key order, then the other scripts (`-Recreate` drops the database first) |
+| `Seed-DevelopmentData.ps1` | Apply `Seed/*.sql` |
+| `Reset-DevDatabase.ps1` | Recreate, apply schema, seed |
+| `Scaffold-DbContext.ps1` | Regenerate entities and DbContext with the local `dotnet-ef` tool |
+| `New-EnrolmentCode.ps1` | Create a one-time enrolment code for an office |
+| `Invoke-Tests.ps1` | `dotnet build` and `dotnet test` |
 
 ## Configuration
 
