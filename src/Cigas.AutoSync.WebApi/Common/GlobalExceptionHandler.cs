@@ -17,6 +17,25 @@ internal sealed partial class GlobalExceptionHandler(IProblemDetailsService prob
             return true;
         }
 
+        if (IsConcurrentChange(exception))
+        {
+            // A serializable transaction lost to a concurrent change (for example two configuration
+            // changes taking the same version). Nothing was saved; the caller can retry.
+            LogConcurrentChange(logger, httpContext.Request.Method, httpContext.Request.Path, httpContext.TraceIdentifier);
+            httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+            return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = httpContext,
+                ProblemDetails = new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = ProblemTitles.Conflict,
+                    Detail = ErrorMessages.General.ConcurrentChange,
+                    Extensions = { [ProblemExtensions.Code] = ErrorCodes.General.ConcurrentChange }
+                }
+            });
+        }
+
         LogUnhandled(logger, exception, httpContext.Request.Method, httpContext.Request.Path, httpContext.TraceIdentifier);
 
         bool unavailable = exception is Npgsql.NpgsqlException or TimeoutException
@@ -54,6 +73,25 @@ internal sealed partial class GlobalExceptionHandler(IProblemDetailsService prob
             }
         });
     }
+
+    private static bool IsConcurrentChange(Exception exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is Npgsql.PostgresException
+                {
+                    SqlState: Npgsql.PostgresErrorCodes.SerializationFailure or Npgsql.PostgresErrorCodes.DeadlockDetected
+                })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    [LoggerMessage(EventId = 5001, Level = LogLevel.Warning, Message = WebApiLogMessages.ConcurrentChange)]
+    private static partial void LogConcurrentChange(ILogger logger, string method, string path, string requestId);
 
     [LoggerMessage(EventId = 5000, Level = LogLevel.Error, Message = WebApiLogMessages.UnhandledException)]
     private static partial void LogUnhandled(ILogger logger, Exception exception, string method, string path, string requestId);

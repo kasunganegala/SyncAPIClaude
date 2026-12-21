@@ -2,7 +2,6 @@ using System.Reflection;
 using Cigas.AutoSync.Application.Behaviors;
 using Cigas.AutoSync.Application.Features.ConfigManager.Commands;
 using Cigas.AutoSync.Application.Features.Dashboard.Actions;
-using Cigas.AutoSync.Application.Features.Dashboard.Statistics;
 using Cigas.AutoSync.Application.Features.Gateway.Replies;
 using Cigas.AutoSync.Application.Features.SyncApi.Batches;
 using Cigas.AutoSync.Application.Services;
@@ -35,7 +34,6 @@ public static class DependencyInjection
         services.AddScoped<IAgentPinger, AgentPinger>();
         services.AddScoped<IOfficeScope, OfficeScope>();
         services.AddScoped<IDashboardActionRunner, DashboardActionRunner>();
-        services.AddScoped<IStatisticsReader, StatisticsReader>();
         services.AddSingleton<IWorkingHours, WorkingHours>();
         services.AddSingleton<IContentHashCalculator, ContentHashCalculator>();
 

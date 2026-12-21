@@ -53,7 +53,7 @@ public partial class StagingDbContext : DbContext
             entity.ToTable("agent_config", "cfg");
 
             entity.Property(e => e.Version)
-                .HasDefaultValueSql("nextval('cfg.config_version_seq'::regclass)")
+                .ValueGeneratedNever()
                 .HasColumnName("version");
             entity.Property(e => e.ChangeReason)
                 .HasMaxLength(500)
@@ -104,9 +104,7 @@ public partial class StagingDbContext : DbContext
             entity.Property(e => e.SettingsJson)
                 .HasColumnType("jsonb")
                 .HasColumnName("settings_json");
-            entity.Property(e => e.Version)
-                .HasDefaultValueSql("nextval('cfg.config_version_seq'::regclass)")
-                .HasColumnName("version");
+            entity.Property(e => e.Version).HasColumnName("version");
 
             entity.HasOne(d => d.Office).WithOne(p => p.AgentConfigOverride)
                 .HasForeignKey<AgentConfigOverride>(d => d.OfficeId)
@@ -772,7 +770,6 @@ public partial class StagingDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_tally_checks_agent_registry");
         });
-        modelBuilder.HasSequence<int>("config_version_seq", "cfg");
 
         OnModelCreatingPartial(modelBuilder);
     }

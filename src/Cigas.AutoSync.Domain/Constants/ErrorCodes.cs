@@ -10,6 +10,7 @@ public static class ErrorCodes
         public const string BadRequest = "General.BadRequest";
         public const string Unavailable = "General.Unavailable";
         public const string Timeout = "General.Timeout";
+        public const string ConcurrentChange = "General.ConcurrentChange";
     }
 
     public static class Agent

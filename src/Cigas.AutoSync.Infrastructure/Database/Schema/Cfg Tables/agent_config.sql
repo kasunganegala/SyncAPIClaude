@@ -8,11 +8,13 @@
 -- Contents: Global Sync Agent configuration history: sync times, slot window, cut-off times,
 --           jitter, keepalive and heartbeat intervals, Sync API URL and minimum agent version.
 --           Every change inserts a new version; the current configuration is the highest version.
+--           Versions are shared with cfg.agent_config_override: the application takes the highest
+--           version in either table plus one, in a serializable transaction (SAD 6.9.1).
 -- =====================================================================
 
 CREATE TABLE IF NOT EXISTS cfg.agent_config
 (
-    version                 integer      NOT NULL DEFAULT nextval('cfg.config_version_seq'),
+    version                 integer      NOT NULL,
     sync_times              text[]       NOT NULL,
     slot_window_seconds     integer      NOT NULL,
     cut_off_time            time         NOT NULL,

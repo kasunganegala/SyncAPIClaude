@@ -51,7 +51,6 @@ public static class AdvisoryLockKeys
 
 public static class SqlStatements
 {
-    public const string NextConfigVersion = "SELECT nextval('cfg.config_version_seq')::int AS \"Value\"";
     public const string Notify = "SELECT pg_notify(@channel, @payload)";
     public const string TryAdvisoryLock = "SELECT pg_try_advisory_lock(@key)";
     public const string AdvisoryUnlock = "SELECT pg_advisory_unlock(@key)";

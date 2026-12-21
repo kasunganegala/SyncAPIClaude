@@ -107,6 +107,7 @@ public static class ProblemTitles
 public static class WebApiLogMessages
 {
     public const string UnhandledException = "Unhandled exception for {Method} {Path} (request {RequestId})";
+    public const string ConcurrentChange = "Concurrent change rejected for {Method} {Path} (request {RequestId}); nothing was saved";
     public const string AgentAuthenticationFailed = "Agent certificate {Thumbprint} rejected: {Reason}";
     public const string RequestLogTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
     public const string DashboardEventFailed = "Could not deliver dashboard event {EventType} to SignalR clients";

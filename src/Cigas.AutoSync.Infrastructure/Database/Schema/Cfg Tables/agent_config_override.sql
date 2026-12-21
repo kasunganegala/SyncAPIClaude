@@ -12,7 +12,7 @@
 CREATE TABLE IF NOT EXISTS cfg.agent_config_override
 (
     office_id      varchar(20)  NOT NULL,
-    version        integer      NOT NULL DEFAULT nextval('cfg.config_version_seq'),
+    version        integer      NOT NULL,
     settings_json  jsonb        NOT NULL,
     change_reason  varchar(500) NULL,
     changed_by     varchar(100) NOT NULL,

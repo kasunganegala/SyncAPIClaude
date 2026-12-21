@@ -45,7 +45,10 @@ public interface IStagingDbContext
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Takes the next value of cfg.config_version_seq.</summary>
+    /// <summary>
+    /// Next configuration version: the highest version in cfg.agent_config or cfg.agent_config_override plus one.
+    /// Call it inside a serializable transaction so that two concurrent changes cannot take the same version.
+    /// </summary>
     Task<int> NextConfigVersionAsync(CancellationToken cancellationToken);
 
     /// <summary>True when the exception is a unique-key violation in PostgreSQL.</summary>

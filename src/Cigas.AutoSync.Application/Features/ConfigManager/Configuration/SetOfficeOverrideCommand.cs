@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json;
 using Cigas.AutoSync.Application.Common;
 using Cigas.AutoSync.Application.Logging;
@@ -77,7 +78,9 @@ internal sealed class SetOfficeOverrideCommandHandler(
 
         string? oldSettings = existing?.SettingsJson;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // Serializable: the new version is read as MAX(version) + 1, so concurrent changes must not interleave.
+        // A conflicting change fails with a serialization error, which the API returns as 409.
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
         int version = clear ? global.Version : await db.NextConfigVersionAsync(cancellationToken);
         AgentConfigOverride? current = null;

@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json;
 using Cigas.AutoSync.Application.Logging;
 using Cigas.AutoSync.Application.Services;
@@ -35,7 +36,9 @@ internal sealed class UpdateGlobalConfigCommandHandler(
         AgentConfig? previous = await configurationService.GetCurrentGlobalAsync(cancellationToken);
         GlobalConfigSettings s = command.Settings;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // Serializable: the new version is read as MAX(version) + 1, so concurrent changes must not interleave.
+        // A conflicting change fails with a serialization error, which the API returns as 409.
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
         var config = new AgentConfig
         {

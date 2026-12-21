@@ -14,6 +14,7 @@ public static class ErrorMessages
         public const string BadRequest = "The request could not be read.";
         public const string Unavailable = "The service is temporarily unavailable. Retry later.";
         public const string Timeout = "The operation timed out.";
+        public const string ConcurrentChange = "Another change to the same data was saved at the same time. Reload and try again.";
         public const string SuccessWithError = "A successful result cannot carry an error.";
         public const string FailureWithoutError = "A failed result must carry an error.";
         public const string ValueOfFailedResult = "The value of a failed result cannot be accessed.";

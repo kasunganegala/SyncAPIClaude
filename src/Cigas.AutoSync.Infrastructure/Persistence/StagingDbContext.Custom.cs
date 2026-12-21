@@ -9,8 +9,12 @@ namespace Cigas.AutoSync.Infrastructure.Persistence;
 /// </summary>
 public partial class StagingDbContext : IStagingDbContext
 {
-    public async Task<int> NextConfigVersionAsync(CancellationToken cancellationToken) =>
-        await Database.SqlQueryRaw<int>(SqlStatements.NextConfigVersion).SingleAsync(cancellationToken);
+    public async Task<int> NextConfigVersionAsync(CancellationToken cancellationToken)
+    {
+        int global = await AgentConfigs.MaxAsync(c => (int?)c.Version, cancellationToken) ?? 0;
+        int office = await AgentConfigOverrides.MaxAsync(o => (int?)o.Version, cancellationToken) ?? 0;
+        return Math.Max(global, office) + 1;
+    }
 
     public bool IsUniqueViolation(DbUpdateException exception, out string? constraintName)
     {

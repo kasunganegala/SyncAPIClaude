@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddDbContext<StagingDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
         services.AddScoped<IStagingDbContext>(provider => provider.GetRequiredService<StagingDbContext>());
+        services.AddScoped<IStatisticsReader, StatisticsReader>();
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ISriLankaClock, SriLankaClock>();
