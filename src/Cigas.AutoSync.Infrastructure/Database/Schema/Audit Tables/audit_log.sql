@@ -1,5 +1,14 @@
 -- =====================================================================
--- 005: Audit log (SAD 14.1). Append-only.
+-- Copyright (c) GovTech Sri Lanka (Pvt) Ltd. All rights reserved.
+-- Proprietary and confidential. This file is the property of
+-- GovTech Sri Lanka (Pvt) Ltd and may not be copied, distributed or
+-- used without its written permission.
+--
+-- Table:    audit.audit_log
+-- Contents: Append-only audit trail of user and system actions (dashboard actions,
+--           configuration changes, commands, enrolments, logins): who, what, target,
+--           office, old and new values, reason, result, request ID and source IP.
+--           A trigger blocks UPDATE and DELETE.
 -- =====================================================================
 
 CREATE TABLE IF NOT EXISTS audit.audit_log
