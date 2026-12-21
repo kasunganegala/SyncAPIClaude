@@ -17,6 +17,9 @@ public interface IDashboardClient
 [Authorize(Policy = PolicyNames.DashboardViewer, AuthenticationSchemes = AuthenticationSchemes.DashboardCookie)]
 public sealed class DashboardHub : Hub<IDashboardClient>
 {
+    /// <summary>URL the hub is mapped to.</summary>
+    public const string Route = "/hubs/dashboard";
+
     public override async Task OnConnectedAsync()
     {
         ClaimsPrincipal? user = Context.User;

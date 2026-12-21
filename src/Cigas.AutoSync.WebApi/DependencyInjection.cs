@@ -17,6 +17,15 @@ namespace Cigas.AutoSync.WebApi;
 /// <summary>Registers the presentation layer: authentication, authorisation, problem details, rate limits, SignalR and Swagger.</summary>
 public static class DependencyInjection
 {
+    /// <summary>Swagger document (Development only).</summary>
+    private static class SwaggerDocument
+    {
+        public const string Name = "v1";
+        public const string Endpoint = "/swagger/v1/swagger.json";
+        public const string Title = "CIGAS Auto Sync API";
+        public const string Description = "Sync API (SAD 6.6), Configuration Manager API (SAD 6.9) and Operations Dashboard API (SAD 6.8).";
+    }
+
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
     {
         SyncApiConfigurations settings = configuration.GetSection(SyncApiConfigurations.SectionName).Get<SyncApiConfigurations>() ?? new();
@@ -47,16 +56,24 @@ public static class DependencyInjection
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc(ApiRoutes.Swagger.DocumentName, new OpenApiInfo
+            options.SwaggerDoc(SwaggerDocument.Name, new OpenApiInfo
             {
-                Title = ApiRoutes.Swagger.Title,
-                Version = ApiRoutes.Swagger.DocumentName,
-                Description = ApiRoutes.Swagger.Description
+                Title = SwaggerDocument.Title,
+                Version = SwaggerDocument.Name,
+                Description = SwaggerDocument.Description
             });
             options.CustomSchemaIds(type => type.FullName?.Replace('+', '.'));
         });
 
         return services;
+    }
+
+    /// <summary>Serves the Swagger document and UI (call in Development only).</summary>
+    public static WebApplication UseSwaggerDocument(this WebApplication app)
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI(options => options.SwaggerEndpoint(SwaggerDocument.Endpoint, SwaggerDocument.Title));
+        return app;
     }
 
     /// <summary>Lets Kestrel ask for a client certificate (agents) without requiring one (dashboard users).</summary>

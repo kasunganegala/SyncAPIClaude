@@ -32,8 +32,7 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint(ApiRoutes.Swagger.Endpoint, ApiRoutes.Swagger.Title));
+    app.UseSwaggerDocument();
 }
 
 if (app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<SyncApiConfigurations>>().Value.AgentAuthentication.AllowForwardedCertificate)
@@ -51,15 +50,15 @@ app.MapSyncApiEndpoints();
 app.MapConfigManagerEndpoints();
 app.MapDashboardAuthEndpoints();
 app.MapDashboardEndpoints();
-app.MapHub<DashboardHub>(ApiRoutes.Hubs.Dashboard);
+app.MapHub<DashboardHub>(DashboardHub.Route);
 
 // GET /health is used by the load balancer to remove unhealthy instances (SAD 10.5).
-app.MapHealthChecks(ApiRoutes.Health.Ready, new HealthCheckOptions
+app.MapHealthChecks(HealthReadyRoute, new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains(HealthCheckTags.Ready),
     ResponseWriter = HealthResponseWriter.WriteAsync
 }).AllowAnonymous();
-app.MapHealthChecks(ApiRoutes.Health.Live, new HealthCheckOptions
+app.MapHealthChecks(HealthLiveRoute, new HealthCheckOptions
 {
     Predicate = _ => false,
     ResponseWriter = HealthResponseWriter.WriteAsync
@@ -68,4 +67,8 @@ app.MapHealthChecks(ApiRoutes.Health.Live, new HealthCheckOptions
 await app.RunAsync();
 
 /// <summary>Entry point, visible to test projects.</summary>
-public partial class Program;
+public partial class Program
+{
+    private const string HealthReadyRoute = "/health";
+    private const string HealthLiveRoute = "/health/live";
+}

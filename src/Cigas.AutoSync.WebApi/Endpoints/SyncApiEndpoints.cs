@@ -12,16 +12,28 @@ namespace Cigas.AutoSync.WebApi.Endpoints;
 /// </summary>
 public static class SyncApiEndpoints
 {
+    /// <summary>Route templates. The URL carries the API version (SAD 6.6.3).</summary>
+    private static class Routes
+    {
+        public const string Base = "/api/v1";
+        public const string Batches = "/batches";
+        public const string BatchById = "/batches/{batchId}";
+        public const string Heartbeat = "/heartbeat";
+        public const string Config = "/config";
+        public const string Enrol = "/enrol";
+        public const string BatchLocation = Base + "/batches/{0}";
+    }
+
     public static IEndpointRouteBuilder MapSyncApiEndpoints(this IEndpointRouteBuilder app)
     {
-        RouteGroupBuilder group = app.MapGroup(ApiRoutes.Base).WithTags(EndpointTags.SyncApi);
+        RouteGroupBuilder group = app.MapGroup(Routes.Base).WithTags(EndpointTags.SyncApi);
 
         RouteGroupBuilder agent = group.MapGroup(string.Empty)
             .RequireAuthorization(PolicyNames.ActiveAgent)
             .RequireRateLimiting(RateLimitPolicies.PerOffice);
         agent.WithRequestTimeout(RequestTimeoutPolicies.SyncApi);
 
-        agent.MapPost(ApiRoutes.SyncApi.Batches, SubmitBatchAsync)
+        agent.MapPost(Routes.Batches, SubmitBatchAsync)
             .WithName(EndpointNames.SubmitBatch)
             .WithSummary(EndpointSummaries.SubmitBatch)
             .Accepts<BatchPayload>(ContentTypes.Json)
@@ -35,24 +47,24 @@ public static class SyncApiEndpoints
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
-        agent.MapPost(ApiRoutes.SyncApi.Heartbeat, RecordHeartbeatAsync)
+        agent.MapPost(Routes.Heartbeat, RecordHeartbeatAsync)
             .WithName(EndpointNames.Heartbeat)
             .WithSummary(EndpointSummaries.Heartbeat)
             .Produces<HeartbeatResponse>()
             .ProducesValidationProblem();
 
-        agent.MapGet(ApiRoutes.SyncApi.BatchById, GetBatchStatusAsync)
+        agent.MapGet(Routes.BatchById, GetBatchStatusAsync)
             .WithName(EndpointNames.GetBatch)
             .WithSummary(EndpointSummaries.GetBatch)
             .Produces<BatchStatusResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        agent.MapGet(ApiRoutes.SyncApi.Config, GetConfigAsync)
+        agent.MapGet(Routes.Config, GetConfigAsync)
             .WithName(EndpointNames.GetAgentConfig)
             .WithSummary(EndpointSummaries.GetAgentConfig)
             .Produces<AgentConfigResponse>();
 
-        group.MapPost(ApiRoutes.SyncApi.Enrol, EnrolAsync)
+        group.MapPost(Routes.Enrol, EnrolAsync)
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.Enrolment)
             .WithName(EndpointNames.Enrol)
@@ -89,7 +101,7 @@ public static class SyncApiEndpoints
         BatchReceipt receipt = result.Value.Receipt;
         return result.Value.IsDuplicate
             ? TypedResults.Ok(receipt)
-            : TypedResults.Created(string.Format(CultureInfo.InvariantCulture, ApiRoutes.SyncApi.BatchLocation, Uri.EscapeDataString(receipt.BatchId)), receipt);
+            : TypedResults.Created(string.Format(CultureInfo.InvariantCulture, Routes.BatchLocation, Uri.EscapeDataString(receipt.BatchId)), receipt);
     }
 
     private static async Task<Results<Ok<HeartbeatResponse>, ProblemHttpResult>> RecordHeartbeatAsync(

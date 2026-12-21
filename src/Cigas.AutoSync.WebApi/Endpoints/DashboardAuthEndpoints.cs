@@ -8,23 +8,32 @@ namespace Cigas.AutoSync.WebApi.Endpoints;
 /// <summary>Dashboard login with user name and password; creates the HTTP-only session cookie (SAD 6.10).</summary>
 public static class DashboardAuthEndpoints
 {
+    /// <summary>Route templates. The URL carries the API version (SAD 6.6.3).</summary>
+    private static class Routes
+    {
+        public const string Group = "/api/v1/dashboard/auth";
+        public const string Login = "/login";
+        public const string Logout = "/logout";
+        public const string Me = "/me";
+    }
+
     public static IEndpointRouteBuilder MapDashboardAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        RouteGroupBuilder group = app.MapGroup(ApiRoutes.Base + ApiRoutes.DashboardAuth.Group).WithTags(EndpointTags.DashboardAuth);
+        RouteGroupBuilder group = app.MapGroup(Routes.Group).WithTags(EndpointTags.DashboardAuth);
 
-        group.MapPost(ApiRoutes.DashboardAuth.Login, LoginAsync)
+        group.MapPost(Routes.Login, LoginAsync)
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.Login)
             .WithName(EndpointNames.Login).WithSummary(EndpointSummaries.Login)
             .Produces<DashboardUserInfo>().ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden);
 
-        group.MapPost(ApiRoutes.DashboardAuth.Logout, LogoutAsync)
+        group.MapPost(Routes.Logout, LogoutAsync)
             .RequireAuthorization(PolicyNames.DashboardViewer)
             .WithName(EndpointNames.Logout).WithSummary(EndpointSummaries.Logout)
             .Produces(StatusCodes.Status204NoContent);
 
-        group.MapGet(ApiRoutes.DashboardAuth.Me, GetMe)
+        group.MapGet(Routes.Me, GetMe)
             .RequireAuthorization(PolicyNames.DashboardViewer)
             .WithName(EndpointNames.Me).WithSummary(EndpointSummaries.Me)
             .Produces<DashboardUserInfo>();

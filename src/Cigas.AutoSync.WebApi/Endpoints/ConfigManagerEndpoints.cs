@@ -11,45 +11,57 @@ namespace Cigas.AutoSync.WebApi.Endpoints;
 /// </summary>
 public static class ConfigManagerEndpoints
 {
+    /// <summary>Route templates. The URL carries the API version (SAD 6.6.3).</summary>
+    private static class Routes
+    {
+        public const string Base = "/api/v1";
+        public const string GlobalConfig = "/config/global";
+        public const string OfficeConfig = "/config/offices/{officeId}";
+        public const string AgentCommands = "/agents/{officeId}/commands";
+        public const string Broadcast = "/commands/broadcast";
+        public const string CommandById = "/commands/{commandId:guid}";
+        public const string Ping = "/agents/{officeId}/ping";
+    }
+
     public static IEndpointRouteBuilder MapConfigManagerEndpoints(this IEndpointRouteBuilder app)
     {
-        RouteGroupBuilder group = app.MapGroup(ApiRoutes.Base)
+        RouteGroupBuilder group = app.MapGroup(Routes.Base)
             .WithTags(EndpointTags.ConfigManager)
             .RequireAuthorization(PolicyNames.DashboardActor);
 
-        group.MapGet(ApiRoutes.ConfigManager.GlobalConfig, GetGlobalAsync)
+        group.MapGet(Routes.GlobalConfig, GetGlobalAsync)
             .WithName(EndpointNames.GetGlobalConfig).WithSummary(EndpointSummaries.GetGlobalConfig)
             .Produces<GlobalConfigResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPut(ApiRoutes.ConfigManager.GlobalConfig, UpdateGlobalAsync)
+        group.MapPut(Routes.GlobalConfig, UpdateGlobalAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.UpdateGlobalConfig).WithSummary(EndpointSummaries.UpdateGlobalConfig)
             .Produces<ConfigChangeResult>().ProducesValidationProblem();
 
-        group.MapGet(ApiRoutes.ConfigManager.OfficeConfig, GetOfficeAsync)
+        group.MapGet(Routes.OfficeConfig, GetOfficeAsync)
             .WithName(EndpointNames.GetOfficeConfig).WithSummary(EndpointSummaries.GetOfficeConfig)
             .Produces<OfficeConfigResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPut(ApiRoutes.ConfigManager.OfficeConfig, SetOfficeOverrideAsync)
+        group.MapPut(Routes.OfficeConfig, SetOfficeOverrideAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.SetOfficeOverride).WithSummary(EndpointSummaries.SetOfficeOverride)
             .Produces<ConfigChangeResult>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost(ApiRoutes.ConfigManager.AgentCommands, SendCommandAsync)
+        group.MapPost(Routes.AgentCommands, SendCommandAsync)
             .WithName(EndpointNames.SendAgentCommand).WithSummary(EndpointSummaries.SendAgentCommand)
             .Produces<CommandQueuedResponse>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost(ApiRoutes.ConfigManager.Broadcast, BroadcastAsync)
+        group.MapPost(Routes.Broadcast, BroadcastAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.BroadcastCommand).WithSummary(EndpointSummaries.BroadcastCommand)
             .Produces<BroadcastQueuedResponse>(StatusCodes.Status202Accepted).ProducesValidationProblem();
 
-        group.MapGet(ApiRoutes.ConfigManager.CommandById, GetCommandAsync)
+        group.MapGet(Routes.CommandById, GetCommandAsync)
             .WithName(EndpointNames.GetCommand).WithSummary(EndpointSummaries.GetCommand)
             .Produces<CommandStatusResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost(ApiRoutes.ConfigManager.Ping, PingAsync)
+        group.MapPost(Routes.Ping, PingAsync)
             .WithName(EndpointNames.PingAgent).WithSummary(EndpointSummaries.PingAgent)
             .Produces<PingResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 

@@ -14,61 +14,78 @@ namespace Cigas.AutoSync.WebApi.Endpoints;
 /// <summary>Operations Dashboard API endpoints (SAD 6.8.6). Office scope is enforced in every query.</summary>
 public static class DashboardEndpoints
 {
+    /// <summary>Route templates. The URL carries the API version (SAD 6.6.3).</summary>
+    private static class Routes
+    {
+        public const string Group = "/api/v1/dashboard";
+        public const string Summary = "/summary";
+        public const string Agents = "/agents";
+        public const string AgentsExport = "/agents/export";
+        public const string AgentDetail = "/agents/{officeId}";
+        public const string ReceivedBatch = "/agents/{officeId}/received-batch";
+        public const string RowStats = "/stats/rows";
+        public const string TopAgents = "/stats/top";
+        public const string AgentAction = "/agents/{officeId}/actions";
+        public const string BulkAction = "/agents/actions/bulk";
+        public const string ActionStatus = "/actions/{commandId:guid}";
+        public const string AuditLog = "/audit-log";
+    }
+
     public static IEndpointRouteBuilder MapDashboardEndpoints(this IEndpointRouteBuilder app)
     {
-        RouteGroupBuilder group = app.MapGroup(ApiRoutes.Base + ApiRoutes.Dashboard.Group)
+        RouteGroupBuilder group = app.MapGroup(Routes.Group)
             .WithTags(EndpointTags.Dashboard)
             .RequireAuthorization(PolicyNames.DashboardViewer);
 
-        group.MapGet(ApiRoutes.Dashboard.Summary, GetSummaryAsync)
+        group.MapGet(Routes.Summary, GetSummaryAsync)
             .WithName(EndpointNames.DashboardSummary).WithSummary(EndpointSummaries.DashboardSummary)
             .Produces<DashboardSummaryResponse>();
 
-        group.MapGet(ApiRoutes.Dashboard.RowStats, GetRowStatsAsync)
+        group.MapGet(Routes.RowStats, GetRowStatsAsync)
             .WithName(EndpointNames.DashboardRowStats).WithSummary(EndpointSummaries.DashboardRowStats)
             .Produces<RowStatsResponse>().ProducesValidationProblem();
 
-        group.MapGet(ApiRoutes.Dashboard.TopAgents, GetTopAgentsAsync)
+        group.MapGet(Routes.TopAgents, GetTopAgentsAsync)
             .WithName(EndpointNames.DashboardTopAgents).WithSummary(EndpointSummaries.DashboardTopAgents)
             .Produces<TopAgentsResponse>().ProducesValidationProblem();
 
-        group.MapGet(ApiRoutes.Dashboard.Agents, GetAgentsAsync)
+        group.MapGet(Routes.Agents, GetAgentsAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgents).WithSummary(EndpointSummaries.DashboardAgents)
             .Produces<PagedResult<AgentListItem>>().ProducesValidationProblem();
 
-        group.MapGet(ApiRoutes.Dashboard.AgentsExport, ExportAgentsAsync)
+        group.MapGet(Routes.AgentsExport, ExportAgentsAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgentsExport).WithSummary(EndpointSummaries.DashboardAgentsExport)
             .Produces(StatusCodes.Status200OK, contentType: ContentTypes.Csv);
 
-        group.MapGet(ApiRoutes.Dashboard.AgentDetail, GetAgentDetailAsync)
+        group.MapGet(Routes.AgentDetail, GetAgentDetailAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgentDetail).WithSummary(EndpointSummaries.DashboardAgentDetail)
             .Produces<AgentDetailResponse>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status403Forbidden);
 
-        group.MapGet(ApiRoutes.Dashboard.ReceivedBatch, GetReceivedBatchAsync)
+        group.MapGet(Routes.ReceivedBatch, GetReceivedBatchAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardReceivedBatch).WithSummary(EndpointSummaries.DashboardReceivedBatch)
             .Produces<ReceivedBatchResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost(ApiRoutes.Dashboard.AgentAction, PostActionAsync)
+        group.MapPost(Routes.AgentAction, PostActionAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardAgentAction).WithSummary(EndpointSummaries.DashboardAgentAction)
             .Produces<AgentActionResponse>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status403Forbidden);
 
-        group.MapPost(ApiRoutes.Dashboard.BulkAction, PostBulkActionAsync)
+        group.MapPost(Routes.BulkAction, PostBulkActionAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardBulkAction).WithSummary(EndpointSummaries.DashboardBulkAction)
             .Produces<BulkActionResponse>(StatusCodes.Status202Accepted).ProducesValidationProblem();
 
-        group.MapGet(ApiRoutes.Dashboard.ActionStatus, GetActionStatusAsync)
+        group.MapGet(Routes.ActionStatus, GetActionStatusAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardActionStatus).WithSummary(EndpointSummaries.DashboardActionStatus)
             .Produces<CommandStatusResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapGet(ApiRoutes.Dashboard.AuditLog, GetAuditLogAsync)
+        group.MapGet(Routes.AuditLog, GetAuditLogAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.DashboardAuditLog).WithSummary(EndpointSummaries.DashboardAuditLog)
             .Produces<PagedResult<AuditLogItem>>().ProducesValidationProblem();
