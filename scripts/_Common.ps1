@@ -110,7 +110,7 @@ function Get-TableFilesInDependencyOrder([System.IO.FileInfo[]] $Files) {
     return $ordered
 }
 
-# Schema order: 001_schemas.sql first (schemas and sequences), then the table files in
+# Schema order: 001_schemas.sql first (schemas), then the table files in
 # foreign key order, then the remaining root scripts, which can reference those tables.
 function Invoke-SchemaScripts {
     $schemaFolder = Join-Path $DatabaseFolder 'Schema'
