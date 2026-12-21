@@ -1,0 +1,11 @@
+global using Cigas.AutoSync.Application.Abstractions.Messaging;
+global using Cigas.AutoSync.Application.Abstractions.Services;
+global using Cigas.AutoSync.Application.Configuration;
+global using Cigas.AutoSync.Domain.Common;
+global using Cigas.AutoSync.Domain.Constants;
+global using Cigas.AutoSync.WebApi.Common;
+global using Cigas.AutoSync.WebApi.Constants;
+global using Microsoft.AspNetCore.Http.HttpResults;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.Extensions.Options;
+global using Cigas.AutoSync.Application.Constants;
