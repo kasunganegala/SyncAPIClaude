@@ -1,3 +1,4 @@
+using Cigas.AutoSync.Domain.Entities;
 using Npgsql;
 
 namespace Cigas.AutoSync.Infrastructure.Persistence;
@@ -28,5 +29,9 @@ public partial class StagingDbContext : IStagingDbContext
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
     {
         // Database first: no model changes here. Keep this method for mappings the scaffolder cannot express.
+
+        // EF Core 11: Property() no longer maps a List<T> as a primitive collection, and the scaffolder
+        // still emits Property() for PostgreSQL array columns. Re-declare text[] columns as primitive collections.
+        modelBuilder.Entity<AgentConfig>().PrimitiveCollection(e => e.SyncTimes);
     }
 }

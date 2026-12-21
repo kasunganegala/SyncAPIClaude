@@ -26,9 +26,9 @@ public static class DependencyInjection
                 ErrorMessages.General.MissingConnectionString, ConnectionStringNames.StagingDb));
 
         // One shared data source (connection pool) for EF Core, LISTEN/NOTIFY and the background jobs.
-        services.AddSingleton(provider => new NpgsqlDataSourceBuilder(connectionString)
-            .UseLoggerFactory(provider.GetRequiredService<ILoggerFactory>())
-            .Build());
+        // AddNpgsqlDataSource ships in Npgsql itself from 11.0 (it was Npgsql.DependencyInjection before):
+        // it registers a singleton that the container disposes and that logs through the app's ILoggerFactory.
+        services.AddNpgsqlDataSource(connectionString);
         services.AddDbContext<StagingDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
         services.AddScoped<IStagingDbContext>(provider => provider.GetRequiredService<StagingDbContext>());
