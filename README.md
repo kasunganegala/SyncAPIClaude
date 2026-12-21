@@ -43,7 +43,7 @@ The SQL files in `src/Cigas.AutoSync.Infrastructure/Database/Schema` are the sou
 | Script | What it does |
 | --- | --- |
 | `Start-DevDatabase.ps1` / `Stop-DevDatabase.ps1` | Start or stop the PostgreSQL container (`-RemoveData` deletes the volume) |
-| `Push-DatabaseSchema.ps1` | Apply `Schema/*.sql` in order (`-Recreate` drops the database first) |
+| `Push-DatabaseSchema.ps1` | Apply the schema: `001_schemas.sql`, then each table folder (such as `Schema/Sync Tables`, one file per table), then the other scripts (`-Recreate` drops the database first) |
 | `Seed-DevelopmentData.ps1` | Apply `Seed/*.sql` |
 | `Reset-DevDatabase.ps1` | Recreate, apply schema, seed |
 | `Scaffold-DbContext.ps1` | Regenerate entities and DbContext with the local `dotnet-ef` tool |

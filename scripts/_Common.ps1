@@ -46,15 +46,36 @@ function Invoke-Psql {
     }
 }
 
+function Invoke-SqlFile([System.IO.FileInfo] $File) {
+    $relative = [System.IO.Path]::GetRelativePath($DatabaseFolder, $File.FullName).Replace('\', '/')
+    Write-Step "Applying $relative"
+    Invoke-Psql -ContainerFile "$ContainerDatabaseFolder/$relative"
+}
+
 function Invoke-SqlFolder([string] $SubFolder) {
     $folder = Join-Path $DatabaseFolder $SubFolder
-    $files = Get-ChildItem -Path $folder -Filter '*.sql' | Sort-Object Name
+    $files = Get-ChildItem -Path $folder -Filter '*.sql' -File | Sort-Object Name
     if (-not $files) {
         Write-Warning "No .sql files in $folder."
         return
     }
     foreach ($file in $files) {
-        Write-Step "Applying $SubFolder/$($file.Name)"
-        Invoke-Psql -ContainerFile "$ContainerDatabaseFolder/$SubFolder/$($file.Name)"
+        Invoke-SqlFile $file
     }
+}
+
+# Schema order: 001_schemas.sql first (schemas and sequences), then every table folder
+# (for example "Sync Tables", one file per table, in file-name order), then the remaining
+# root scripts, which can reference those tables.
+function Invoke-SchemaScripts {
+    $schemaFolder = Join-Path $DatabaseFolder 'Schema'
+    $rootFiles = @(Get-ChildItem -Path $schemaFolder -Filter '*.sql' -File | Sort-Object Name)
+    $first = @($rootFiles | Where-Object Name -like '001_*')
+    $rest = @($rootFiles | Where-Object Name -notlike '001_*')
+
+    $first | ForEach-Object { Invoke-SqlFile $_ }
+    foreach ($tableFolder in Get-ChildItem -Path $schemaFolder -Directory | Sort-Object Name) {
+        Get-ChildItem -Path $tableFolder.FullName -Filter '*.sql' -File | Sort-Object Name | ForEach-Object { Invoke-SqlFile $_ }
+    }
+    $rest | ForEach-Object { Invoke-SqlFile $_ }
 }
