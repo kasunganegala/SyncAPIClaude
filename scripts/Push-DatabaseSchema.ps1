@@ -4,9 +4,10 @@
 .DESCRIPTION
     The SQL files are the source of truth (database first, no EF migrations). The scripts use
     CREATE ... IF NOT EXISTS, so running them again is safe.
-    Order: 001_schemas.sql, then the table folders in the order set in _Common.ps1
-    ("Sync Tables", "Cfg Tables", "Dashboard Tables", "Audit Tables"; one file per table),
-    then the other root scripts.
+    Order: 001_schemas.sql, then the table folders ("Sync Tables", "Cfg Tables",
+    "Dashboard Tables", "Audit Tables"; one file per table, named after the table) in foreign
+    key order, so a table is always created after the tables it references, then the other
+    root scripts.
     -Recreate drops and recreates the database first, which deletes all data.
 .EXAMPLE
     ./scripts/Push-DatabaseSchema.ps1

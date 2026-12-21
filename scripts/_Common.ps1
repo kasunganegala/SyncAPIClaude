@@ -64,13 +64,54 @@ function Invoke-SqlFolder([string] $SubFolder) {
     }
 }
 
-# Table folders under Schema, in the order they must run (later folders reference earlier ones,
-# for example the cfg tables reference sync.agent_registry). Files inside a folder have no
-# dependencies on each other. A folder not listed here runs after these, in name order.
+# Table folders under Schema, one file per table named after the table. This list only sets the
+# order between tables that do not reference each other; foreign keys decide the rest.
+# A folder not listed here comes after these, in name order.
 $script:SchemaTableFolders = @('Sync Tables', 'Cfg Tables', 'Dashboard Tables', 'Audit Tables')
 
-# Schema order: 001_schemas.sql first (schemas and sequences), then the table folders
-# (one file per table), then the remaining root scripts, which can reference those tables.
+# Orders table files so every table is created after the tables its foreign keys reference.
+# Each file's table is read from "CREATE TABLE [IF NOT EXISTS] schema.table" and its
+# dependencies from "REFERENCES schema.table" (references to tables outside the folders are ignored).
+function Get-TableFilesInDependencyOrder([System.IO.FileInfo[]] $Files) {
+    $byTable = [ordered]@{}
+    $dependencies = @{}
+    foreach ($file in $Files) {
+        $sql = Get-Content -Path $file.FullName -Raw
+        $match = [regex]::Match($sql, '(?i)CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w]+\.[\w]+)')
+        if (-not $match.Success) {
+            throw "No CREATE TABLE statement found in $($file.FullName)."
+        }
+        $table = $match.Groups[1].Value.ToLowerInvariant()
+        $byTable[$table] = $file
+        $dependencies[$table] = @([regex]::Matches($sql, '(?i)REFERENCES\s+([\w]+\.[\w]+)') |
+            ForEach-Object { $_.Groups[1].Value.ToLowerInvariant() } |
+            Where-Object { $_ -ne $table } | Select-Object -Unique)
+    }
+
+    $ordered = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
+    $done = [System.Collections.Generic.HashSet[string]]::new()
+    while ($done.Count -lt $byTable.Count) {
+        $progress = $false
+        foreach ($table in $byTable.Keys) {
+            if ($done.Contains($table)) { continue }
+            $waiting = @($dependencies[$table] | Where-Object { $byTable.Contains($_) -and -not $done.Contains($_) })
+            if ($waiting.Count -eq 0) {
+                $ordered.Add($byTable[$table])
+                [void] $done.Add($table)
+                $progress = $true
+                break   # start again from the top so files stay grouped by folder
+            }
+        }
+        if (-not $progress) {
+            $left = @($byTable.Keys | Where-Object { -not $done.Contains($_) }) -join ', '
+            throw "Circular foreign key references between tables: $left."
+        }
+    }
+    return $ordered
+}
+
+# Schema order: 001_schemas.sql first (schemas and sequences), then the table files in
+# foreign key order, then the remaining root scripts, which can reference those tables.
 function Invoke-SchemaScripts {
     $schemaFolder = Join-Path $DatabaseFolder 'Schema'
     $rootFiles = @(Get-ChildItem -Path $schemaFolder -Filter '*.sql' -File | Sort-Object Name)
@@ -79,10 +120,13 @@ function Invoke-SchemaScripts {
 
     $folders = @(Get-ChildItem -Path $schemaFolder -Directory |
         Sort-Object @{ Expression = { $index = [array]::IndexOf($SchemaTableFolders, $_.Name); if ($index -lt 0) { [int]::MaxValue } else { $index } } }, Name)
+    $tableFiles = @(foreach ($tableFolder in $folders) {
+        Get-ChildItem -Path $tableFolder.FullName -Filter '*.sql' -File | Sort-Object Name
+    })
 
     $first | ForEach-Object { Invoke-SqlFile $_ }
-    foreach ($tableFolder in $folders) {
-        Get-ChildItem -Path $tableFolder.FullName -Filter '*.sql' -File | Sort-Object Name | ForEach-Object { Invoke-SqlFile $_ }
+    if ($tableFiles.Count -gt 0) {
+        Get-TableFilesInDependencyOrder $tableFiles | ForEach-Object { Invoke-SqlFile $_ }
     }
     $rest | ForEach-Object { Invoke-SqlFile $_ }
 }
