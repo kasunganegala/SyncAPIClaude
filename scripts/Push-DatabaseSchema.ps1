@@ -3,8 +3,9 @@
     Applies the Staging DB schema (Infrastructure/Database/Schema) to the docker database.
 .DESCRIPTION
     The SQL files are the source of truth (database first, no EF migrations). The scripts use
-    CREATE ... IF NOT EXISTS, so running them again is safe. Order: 001_schemas.sql, then each
-    table folder (such as "Sync Tables", one file per table), then the other root scripts. -Recreate drops and recreates the
+    CREATE ... IF NOT EXISTS, so running them again is safe. Order: 001_schemas.sql, then the
+    table folders in the order set in _Common.ps1 ("Sync Tables", then "Cfg Tables"; one file per
+    table), then the other root scripts. -Recreate drops and recreates the
     database first, which deletes all data.
 .EXAMPLE
     ./scripts/Push-DatabaseSchema.ps1

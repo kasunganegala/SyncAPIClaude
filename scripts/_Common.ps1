@@ -64,17 +64,24 @@ function Invoke-SqlFolder([string] $SubFolder) {
     }
 }
 
-# Schema order: 001_schemas.sql first (schemas and sequences), then every table folder
-# (for example "Sync Tables", one file per table, in file-name order), then the remaining
-# root scripts, which can reference those tables.
+# Table folders under Schema, in the order they must run (later folders reference earlier ones,
+# for example the cfg tables reference sync.agent_registry). Files inside a folder have no
+# dependencies on each other. A folder not listed here runs after these, in name order.
+$script:SchemaTableFolders = @('Sync Tables', 'Cfg Tables')
+
+# Schema order: 001_schemas.sql first (schemas and sequences), then the table folders
+# (one file per table), then the remaining root scripts, which can reference those tables.
 function Invoke-SchemaScripts {
     $schemaFolder = Join-Path $DatabaseFolder 'Schema'
     $rootFiles = @(Get-ChildItem -Path $schemaFolder -Filter '*.sql' -File | Sort-Object Name)
     $first = @($rootFiles | Where-Object Name -like '001_*')
     $rest = @($rootFiles | Where-Object Name -notlike '001_*')
 
+    $folders = @(Get-ChildItem -Path $schemaFolder -Directory |
+        Sort-Object @{ Expression = { $index = [array]::IndexOf($SchemaTableFolders, $_.Name); if ($index -lt 0) { [int]::MaxValue } else { $index } } }, Name)
+
     $first | ForEach-Object { Invoke-SqlFile $_ }
-    foreach ($tableFolder in Get-ChildItem -Path $schemaFolder -Directory | Sort-Object Name) {
+    foreach ($tableFolder in $folders) {
         Get-ChildItem -Path $tableFolder.FullName -Filter '*.sql' -File | Sort-Object Name | ForEach-Object { Invoke-SqlFile $_ }
     }
     $rest | ForEach-Object { Invoke-SqlFile $_ }
