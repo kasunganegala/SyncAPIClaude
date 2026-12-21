@@ -48,7 +48,6 @@ app.UseRequestTimeouts();
 
 app.MapSyncApiEndpoints();
 app.MapConfigManagerEndpoints();
-app.MapDashboardAuthEndpoints();
 app.MapDashboardEndpoints();
 app.MapHub<DashboardHub>(DashboardHub.Route);
 

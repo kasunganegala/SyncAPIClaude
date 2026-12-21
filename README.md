@@ -13,7 +13,7 @@ Backend for the CIGAS Auto Syncing Solution (Solution Architecture v3.1), coveri
 | `src/Cigas.AutoSync.Domain` | Entities (scaffolded), result pattern, errors, constants |
 | `src/Cigas.AutoSync.Application` | CQRS commands, queries and handlers (no MediatR), validation, services |
 | `src/Cigas.AutoSync.Infrastructure` | EF Core (Npgsql), Staging DB SQL (`Database/Schema`, `Database/Seed`), security, background jobs, health checks |
-| `src/Cigas.AutoSync.WebApi` | Minimal API endpoints (`Endpoints/SyncApiEndpoints.cs`, `ConfigManagerEndpoints.cs`, `DashboardEndpoints.cs`, `DashboardAuthEndpoints.cs`), SignalR hub, auth, ProblemDetails |
+| `src/Cigas.AutoSync.WebApi` | Minimal API endpoints (`Endpoints/SyncApiEndpoints.cs`, `ConfigManagerEndpoints.cs`, `DashboardEndpoints.cs` including dashboard login), SignalR hub, auth, ProblemDetails |
 | `src/Cigas.AutoSync.AgentGateway` | Agent Gateway host: TLS command channel (port 8443) and internal API (port 7300) |
 | `tests/*.UnitTests` | Unit test projects with empty test classes |
 
