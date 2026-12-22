@@ -17,9 +17,13 @@ param(
 Assert-ContainerRunning
 
 $bytes = [byte[]]::new(9)
-[System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-$code = 'ENR-' + ([Convert]::ToHexString($bytes))
-$hash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($code))).ToLowerInvariant()
+$random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try { $random.GetBytes($bytes) } finally { $random.Dispose() }
+$code = 'ENR-' + [BitConverter]::ToString($bytes).Replace('-', '')
+
+$sha256 = [System.Security.Cryptography.SHA256]::Create()
+try { $hashBytes = $sha256.ComputeHash([Text.Encoding]::UTF8.GetBytes($code)) } finally { $sha256.Dispose() }
+$hash = [BitConverter]::ToString($hashBytes).Replace('-', '').ToLowerInvariant()
 
 Invoke-Psql -Command "INSERT INTO sync.enrolment_codes (office_id, code_hash, expires_at, created_by) VALUES ('$OfficeId', '$hash', now() + interval '$ValidDays days', 'script:New-EnrolmentCode');"
 Write-Step "Enrolment code for $OfficeId (valid $ValidDays days): $code"

@@ -14,5 +14,5 @@ Assert-Command 'docker'
 $arguments = @('compose', '-f', $ComposeFile, 'down')
 if ($RemoveData) { $arguments += '--volumes' }
 Write-Step 'Stopping the development database'
-& docker @arguments
+Invoke-NativeCommand { docker @arguments }
 if ($LASTEXITCODE -ne 0) { throw 'docker compose down failed.' }

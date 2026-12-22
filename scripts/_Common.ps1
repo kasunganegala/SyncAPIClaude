@@ -1,4 +1,6 @@
 # Shared settings and helpers for the development scripts. Dot-source it: . "$PSScriptRoot/_Common.ps1"
+# The scripts run in Windows PowerShell 5.1 and PowerShell 7: do not use PowerShell 7 syntax (??, ?., ternary, &&)
+# or .NET methods that .NET Framework does not have, and keep the .ps1 files ASCII.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
@@ -10,7 +12,7 @@ $script:EnvironmentFile = Join-Path $RepoRoot '.env'
 function Read-EnvironmentFile([string] $Path) {
     $values = @{}
     if (-not (Test-Path $Path)) { return $values }
-    foreach ($raw in Get-Content -Path $Path) {
+    foreach ($raw in Get-Content -Path $Path -Encoding UTF8) {
         $line = $raw.Trim()
         if (-not $line -or $line.StartsWith('#')) { continue }
         if ($line.StartsWith('export ')) { $line = $line.Substring(7).TrimStart() }
@@ -59,9 +61,17 @@ function Assert-Command([string] $Name) {
     }
 }
 
+# Runs a native command without treating its stderr output as an error. With ErrorActionPreference = Stop,
+# Windows PowerShell 5.1 stops at the first stderr line when stderr is redirected (2>$null) or in the ISE, and
+# docker and psql write normal progress there. Check $LASTEXITCODE afterwards.
+function Invoke-NativeCommand([scriptblock] $ScriptBlock) {
+    $ErrorActionPreference = 'Continue'
+    & $ScriptBlock
+}
+
 function Assert-ContainerRunning {
     Assert-Command 'docker'
-    $state = docker inspect -f '{{.State.Running}}' $ContainerName 2>$null
+    $state = Invoke-NativeCommand { docker inspect -f '{{.State.Running}}' $ContainerName 2>$null }
     if ($LASTEXITCODE -ne 0 -or $state -ne 'true') {
         throw "Container '$ContainerName' is not running. Run scripts/Start-DevDatabase.ps1 first."
     }
@@ -76,14 +86,16 @@ function Invoke-Psql {
     $arguments = @('exec', '-i', $ContainerName, 'psql', '-U', $DatabaseUser, '-d', $Database, '-v', 'ON_ERROR_STOP=1', '-q')
     if ($Command) { $arguments += @('-c', $Command) }
     if ($ContainerFile) { $arguments += @('-f', $ContainerFile) }
-    & docker @arguments
+    Invoke-NativeCommand { docker @arguments }
     if ($LASTEXITCODE -ne 0) {
-        throw "psql failed ($($Command ?? $ContainerFile))."
+        $source = if ($Command) { $Command } else { $ContainerFile }
+        throw "psql failed ($source)."
     }
 }
 
 function Invoke-SqlFile([System.IO.FileInfo] $File) {
-    $relative = [System.IO.Path]::GetRelativePath($DatabaseFolder, $File.FullName).Replace('\', '/')
+    $root = [System.IO.Path]::GetFullPath($DatabaseFolder)
+    $relative = $File.FullName.Substring($root.Length + 1).Replace('\', '/')
     Write-Step "Applying $relative"
     Invoke-Psql -ContainerFile "$ContainerDatabaseFolder/$relative"
 }
@@ -112,7 +124,7 @@ function Get-TableFilesInDependencyOrder([System.IO.FileInfo[]] $Files) {
     $byTable = [ordered]@{}
     $dependencies = @{}
     foreach ($file in $Files) {
-        $sql = Get-Content -Path $file.FullName -Raw
+        $sql = Get-Content -Path $file.FullName -Raw -Encoding UTF8
         $match = [regex]::Match($sql, '(?i)CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w]+\.[\w]+)')
         if (-not $match.Success) {
             throw "No CREATE TABLE statement found in $($file.FullName)."
