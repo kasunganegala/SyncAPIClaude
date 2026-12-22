@@ -12,12 +12,12 @@ param(
 
 Assert-Command 'docker'
 Write-Step "Starting container '$ContainerName'"
-docker compose -f $ComposeFile up -d
+Invoke-NativeCommand { docker compose -f $ComposeFile up -d }
 if ($LASTEXITCODE -ne 0) { throw 'docker compose up failed.' }
 
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 do {
-    docker exec $ContainerName pg_isready -U $DatabaseUser -d $DatabaseName *> $null
+    Invoke-NativeCommand { docker exec $ContainerName pg_isready -U $DatabaseUser -d $DatabaseName *> $null }
     if ($LASTEXITCODE -eq 0) {
         Write-Step "Database '$DatabaseName' is ready on ${DatabaseHost}:$DatabasePort"
         return

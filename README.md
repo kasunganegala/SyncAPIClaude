@@ -20,7 +20,7 @@ Both use the PostgreSQL database in Docker. The project does not build Docker im
 
 - .NET 11 SDK (11.0.100 or later, see `global.json`).
 - Docker Desktop (Linux containers).
-- PowerShell 7 (`pwsh`). Run every script from the repository root.
+- Windows PowerShell 5.1 (`powershell`, included in Windows) or PowerShell 7 (`pwsh`). Run every script from the repository root. If Windows blocks a script because of the execution policy, run `powershell -ExecutionPolicy Bypass -File .\scripts\Start-DevDatabase.ps1`.
 - For Part B only: Windows with IIS, and the ASP.NET Core 11 Hosting Bundle.
 
 ### Part A: run from source
@@ -132,7 +132,7 @@ Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the 
 
 ## Scripts
 
-All scripts are PowerShell 7 scripts in `scripts/`, run from the repository root. They take the database name, login and port from `.env` (through `_Common.ps1`), the same values `docker-compose.yml` uses.
+All scripts are in `scripts/`, work in Windows PowerShell 5.1 and PowerShell 7, and are run from the repository root. They take the database name, login and port from `.env` (through `_Common.ps1`), the same values `docker-compose.yml` uses.
 
 | Script | What it does, why and when |
 | --- | --- |
