@@ -43,7 +43,7 @@ function Get-EnvironmentSetting([string] $Name, [string] $Default) {
 
 $script:ContainerName   = 'cigas-staging-db'
 $script:DatabaseHost    = Get-EnvironmentSetting 'STAGING_DB_HOST' 'localhost'
-$script:DatabaseName    = Get-EnvironmentSetting 'STAGING_DB_NAME' 'cigas_staging'
+$script:DatabaseName    = Get-EnvironmentSetting 'STAGING_DB_NAME' 'stagingdb'
 $script:DatabaseUser    = Get-EnvironmentSetting 'STAGING_DB_USER' 'postgres'
 $script:DatabasePassword = Get-EnvironmentSetting 'STAGING_DB_PASSWORD' 'postgres'
 $script:DatabasePort    = [int] (Get-EnvironmentSetting 'STAGING_DB_PORT' '5432')
