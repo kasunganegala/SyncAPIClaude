@@ -24,8 +24,8 @@ Assert-ContainerRunning
 
 if ($Recreate -and $PSCmdlet.ShouldProcess($DatabaseName, 'Drop and recreate database')) {
     Write-Step "Recreating database '$DatabaseName'"
-    Invoke-Psql -Database 'postgres' -Command "DROP DATABASE IF EXISTS $DatabaseName WITH (FORCE);"
-    Invoke-Psql -Database 'postgres' -Command "CREATE DATABASE $DatabaseName;"
+    Invoke-DatabaseTool 'dropdb' @('--if-exists', '--force', $DatabaseName)
+    Invoke-DatabaseTool 'createdb' @($DatabaseName)
 }
 
 Invoke-SchemaScripts

@@ -43,7 +43,7 @@ function Get-EnvironmentSetting([string] $Name, [string] $Default) {
 
 $script:ContainerName   = 'cigas-staging-db'
 $script:DatabaseHost    = Get-EnvironmentSetting 'STAGING_DB_HOST' 'localhost'
-$script:DatabaseName    = Get-EnvironmentSetting 'STAGING_DB_NAME' 'cigas_staging'
+$script:DatabaseName    = Get-EnvironmentSetting 'STAGING_DB_NAME' 'StagingDB'
 $script:DatabaseUser    = Get-EnvironmentSetting 'STAGING_DB_USER' 'postgres'
 $script:DatabasePassword = Get-EnvironmentSetting 'STAGING_DB_PASSWORD' 'postgres'
 $script:DatabasePort    = [int] (Get-EnvironmentSetting 'STAGING_DB_PORT' '5432')
@@ -91,6 +91,15 @@ function Invoke-Psql {
         $source = if ($Command) { $Command } else { $ContainerFile }
         throw "psql failed ($source)."
     }
+}
+
+# Runs a PostgreSQL client tool (createdb, dropdb) in the container. These tools quote the database name themselves,
+# so its upper case letters are kept. Do not put "name" in a psql command instead: Windows PowerShell 5.1 drops
+# double quotes inside native command arguments, and PostgreSQL then lowercases the name.
+function Invoke-DatabaseTool([string] $Tool, [string[]] $ToolArguments) {
+    $arguments = @('exec', $ContainerName, $Tool, '-U', $DatabaseUser) + $ToolArguments
+    Invoke-NativeCommand { docker @arguments }
+    if ($LASTEXITCODE -ne 0) { throw "$Tool failed." }
 }
 
 function Invoke-SqlFile([System.IO.FileInfo] $File) {
