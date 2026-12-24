@@ -5,6 +5,7 @@ using System.Threading.RateLimiting;
 using Cigas.AutoSync.Infrastructure.Security;
 using Cigas.AutoSync.WebApi.Authentication;
 using Cigas.AutoSync.WebApi.Hubs;
+using Cigas.AutoSync.WebApi.OpenApi;
 using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.RateLimiting;
@@ -26,7 +27,7 @@ public static class DependencyInjection
     {
         public const string Name = "v1";
         public const string Title = "CIGAS Auto Sync API";
-        public const string Description = "Sync API (SAD 6.6), Configuration Manager API (SAD 6.9) and Operations Dashboard API (SAD 6.8).";
+        public const string Description = "Sync API (SAD 6.6), Configuration Manager API (SAD 6.9) and Dashboard API (SAD 6.8).";
     }
 
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
@@ -56,16 +57,21 @@ public static class DependencyInjection
             options.PayloadSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
         services.AddScoped<IDashboardEventSink, SignalRDashboardEventSink>();
 
-        services.AddOpenApi(ApiDocument.Name, options => options.AddDocumentTransformer((document, _, _) =>
+        services.AddOpenApi(ApiDocument.Name, options =>
         {
-            document.Info = new OpenApiInfo
+            options.AddDocumentTransformer((document, _, _) =>
             {
-                Title = ApiDocument.Title,
-                Version = ApiDocument.Name,
-                Description = ApiDocument.Description
-            };
-            return Task.CompletedTask;
-        }));
+                document.Info = new OpenApiInfo
+                {
+                    Title = ApiDocument.Title,
+                    Version = ApiDocument.Name,
+                    Description = ApiDocument.Description
+                };
+                return Task.CompletedTask;
+            });
+            options.AddDocumentTransformer<AuthenticationTransformer>();
+            options.AddOperationTransformer<AuthenticationTransformer>();
+        });
 
         return services;
     }

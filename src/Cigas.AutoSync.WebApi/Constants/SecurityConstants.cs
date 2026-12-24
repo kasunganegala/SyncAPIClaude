@@ -79,8 +79,8 @@ public static class EndpointTags
 {
     public const string SyncApi = "Sync API";
     public const string ConfigManager = "Configuration Manager API";
-    public const string Dashboard = "Operations Dashboard API";
-    public const string DashboardAuth = "Dashboard Authentication";
+    public const string Dashboard = "Dashboard API";
+    public const string DashboardAuth = "Dashboard Authentication API";
 }
 
 public static class ContentTypes
