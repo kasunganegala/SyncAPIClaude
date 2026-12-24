@@ -56,7 +56,7 @@ app.MapConfigManagerEndpoints();
 app.MapDashboardEndpoints();
 app.MapHub<DashboardHub>(DashboardHub.Route);
 
-// GET /health is used by the load balancer to remove unhealthy instances (SAD 10.5).
+// GET /health is used by the load balancer to remove unhealthy instances.
 app.MapHealthChecks(HealthReadyRoute, new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains(HealthCheckTags.Ready),

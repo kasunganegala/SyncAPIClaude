@@ -16,9 +16,9 @@ using Serilog.Context;
 namespace Cigas.AutoSync.AgentGateway.Connections;
 
 /// <summary>
-/// Kestrel connection handler for the agent command channel (SAD 6.9.3): mutual TLS on port 443,
+/// Kestrel connection handler for the agent command channel: mutual TLS on port 443,
 /// HELLO first, then KEEPALIVE / BYE / ACK / NACK from the agent and commands from the server,
-/// all as length-prefixed JSON. Asynchronous I/O, no thread per connection (SAD 6.9.7).
+/// all as length-prefixed JSON. Asynchronous I/O, no thread per connection.
 /// </summary>
 internal sealed partial class AgentConnectionHandler(
     AgentSessionRegistry registry,
@@ -76,7 +76,7 @@ internal sealed partial class AgentConnectionHandler(
         ByeMessage? bye = null;
         try
         {
-            // PENDING items are sent as soon as the agent connects (SAD 6.9.4).
+            // PENDING items are sent as soon as the agent connects.
             foreach (CommandMessage pending in registered.Value)
             {
                 await session.SendAsync(pending, connection.ConnectionClosed);

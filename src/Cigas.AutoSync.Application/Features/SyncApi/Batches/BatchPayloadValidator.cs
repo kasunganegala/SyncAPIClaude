@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Cigas.AutoSync.Application.Features.SyncApi.Batches;
 
-/// <summary>Schema, data type and voucher structure checks (SAD 6.6.2 step 3).</summary>
+/// <summary>Schema, data type and voucher structure checks.</summary>
 internal sealed class BatchPayloadValidator : AbstractValidator<BatchPayload>
 {
     public BatchPayloadValidator()

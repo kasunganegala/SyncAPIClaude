@@ -1,9 +1,9 @@
 namespace Cigas.AutoSync.Application.Services;
 
-/// <summary>An action button and, when it is disabled, the tooltip that explains why (SAD 6.8.4).</summary>
+/// <summary>An action button and, when it is disabled, the tooltip that explains why.</summary>
 public sealed record AllowedAction(string Action, bool Enabled, string? DisabledReason);
 
-/// <summary>Row action enablement rules (SAD 6.8.4), checked again when an action is posted.</summary>
+/// <summary>Row action enablement rules, checked again when an action is posted.</summary>
 public static class AllowedActionsCalculator
 {
     private static readonly IReadOnlySet<string> RetryBlocked = new HashSet<string>(StringComparer.Ordinal)

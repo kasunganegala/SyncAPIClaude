@@ -5,7 +5,7 @@ namespace Cigas.AutoSync.AgentGateway.Connections;
 
 /// <summary>
 /// In-memory map from Office ID to connection. One live connection per office: a new connection
-/// replaces the old one (SAD 6.9.8). The agent's IP address is never used to find it.
+/// replaces the old one. The agent's IP address is never used to find it.
 /// </summary>
 internal sealed partial class AgentSessionRegistry(ILogger<AgentSessionRegistry> logger)
 {

@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Application.Features.SyncApi.Batches;
 
-/// <summary>Batch payload sent by the agent (SAD Appendix B.1).</summary>
+/// <summary>Batch payload sent by the agent.</summary>
 public sealed record BatchPayload
 {
     public string SchemaVersion { get; init; } = string.Empty;

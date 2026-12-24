@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Cigas.AutoSync.Application.Features.Dashboard.Statistics;
 
-/// <summary>GET /api/v1/dashboard/stats/top?metric=rows|failures&amp;period=&amp;n=5 (SAD 6.8.5).</summary>
+/// <summary>GET /api/v1/dashboard/stats/top?metric=rows|failures&amp;period=&amp;n=5.</summary>
 public sealed record GetTopAgentsQuery(string Metric, string Period, int? Count) : IQuery<TopAgentsResponse>;
 
 public sealed record TopAgentsResponse(

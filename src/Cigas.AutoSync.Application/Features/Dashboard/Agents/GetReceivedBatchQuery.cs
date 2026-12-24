@@ -2,7 +2,7 @@ using Cigas.AutoSync.Application.Services;
 
 namespace Cigas.AutoSync.Application.Features.Dashboard.Agents;
 
-/// <summary>GET /api/v1/dashboard/agents/{officeId}/received-batch: data for the Check dialog (SAD 6.8.4).</summary>
+/// <summary>GET /api/v1/dashboard/agents/{officeId}/received-batch: data for the Check dialog.</summary>
 public sealed record GetReceivedBatchQuery(string OfficeId) : IQuery<ReceivedBatchResponse>;
 
 /// <param name="EngineState">Sync Engine state: QUEUED, PROCESSING, HELD or REJECTED.</param>
@@ -47,7 +47,7 @@ internal sealed class GetReceivedBatchQueryHandler(IStagingDbContext db, IOffice
             return DashboardErrors.NoReceivedBatch(query.OfficeId);
         }
 
-        // A later batch of an office waits while an earlier one is rejected (held, SAD 6.7.3).
+        // A later batch of an office waits while an earlier one is rejected (held).
         bool heldBehindRejected = batch.Status == BatchStatuses.Accepted && await db.Batches.AnyAsync(
             b => b.OfficeId == query.OfficeId && b.Status == BatchStatuses.Rejected && b.Sequence < batch.Sequence, cancellationToken);
 

@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Domain.Constants;
 
-/// <summary>Dashboard roles (SAD 6.11).</summary>
+/// <summary>Dashboard roles.</summary>
 public static class DashboardRoles
 {
     public const string Administrator = "ADMINISTRATOR";
@@ -14,7 +14,7 @@ public static class DashboardRoles
     };
 }
 
-/// <summary>Row actions on the dashboard agent list (SAD 6.8.4).</summary>
+/// <summary>Row actions on the dashboard agent list.</summary>
 public static class DashboardActions
 {
     public const string Retry = "RETRY";
@@ -30,7 +30,7 @@ public static class DashboardActions
     };
 }
 
-/// <summary>Statistic periods (SAD 6.8.5).</summary>
+/// <summary>Statistic periods.</summary>
 public static class StatPeriods
 {
     public const string Today = "today";
@@ -40,7 +40,7 @@ public static class StatPeriods
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Today, Month, FinancialYear };
 }
 
-/// <summary>Top-N metrics (SAD 6.8.5).</summary>
+/// <summary>Top-N metrics.</summary>
 public static class StatMetrics
 {
     public const string Rows = "rows";

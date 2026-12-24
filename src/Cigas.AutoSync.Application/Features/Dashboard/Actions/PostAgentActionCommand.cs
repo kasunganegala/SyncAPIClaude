@@ -12,7 +12,7 @@ internal sealed class PostAgentActionCommandValidator : AbstractValidator<PostAg
         RuleFor(c => c.OfficeId).NotEmpty().WithMessage(ErrorMessages.General.Required);
         RuleFor(c => c.Action).Must(DashboardActions.Postable.Contains).WithMessage(ErrorMessages.General.InvalidValue);
 
-        // Each action needs a reason, except Check status (SAD 6.8.4).
+        // Each action needs a reason, except Check status.
         RuleFor(c => c.Reason).NotEmpty().When(c => c.Action != DashboardActions.CheckStatus)
             .WithMessage(ErrorMessages.Dashboard.ReasonRequired)
             .MaximumLength(500).WithMessage(ErrorMessages.General.MaxLength);

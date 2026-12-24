@@ -4,7 +4,7 @@ namespace Cigas.AutoSync.AgentGateway.Jobs;
 
 /// <summary>
 /// Checks every 15 s and closes connections with no traffic for 90 s (three missed keepalives), for example
-/// after a power cut, which sends no BYE (SAD 6.9.5).
+/// after a power cut, which sends no BYE.
 /// </summary>
 internal sealed partial class SilentConnectionSweeper(
     AgentSessionRegistry registry,

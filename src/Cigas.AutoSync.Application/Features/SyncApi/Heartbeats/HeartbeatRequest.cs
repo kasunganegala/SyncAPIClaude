@@ -2,7 +2,7 @@ using Cigas.AutoSync.Application.Features.Gateway.Contracts;
 
 namespace Cigas.AutoSync.Application.Features.SyncApi.Heartbeats;
 
-/// <summary>Agent status sent every hour and at sign-out (SAD 6.6.1, Appendix B.3).</summary>
+/// <summary>Agent status sent every hour and at sign-out.</summary>
 public sealed record HeartbeatRequest
 {
     public string? AgentVersion { get; init; }
@@ -24,7 +24,7 @@ public sealed record HeartbeatRequest
 
     public HeartbeatTally? Tally { get; init; }
 
-    /// <summary>Results of commands received through the pull fallback (Appendix B.5 format).</summary>
+    /// <summary>Results of commands received through the pull fallback.</summary>
     public IReadOnlyList<AgentReply> CommandResults { get; init; } = [];
 }
 
@@ -43,7 +43,7 @@ public sealed record HeartbeatTally
     public DateTimeOffset CheckedAt { get; init; }
 }
 
-/// <summary>Heartbeat / sync response (SAD Appendix B.3).</summary>
+/// <summary>Heartbeat / sync response.</summary>
 public sealed record HeartbeatResponse(
     IReadOnlyList<BatchStatusItem> BatchStatuses,
     DateTimeOffset NextSyncAt,

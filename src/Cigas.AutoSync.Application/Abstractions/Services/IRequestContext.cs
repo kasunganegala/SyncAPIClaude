@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Application.Abstractions.Services;
 
-/// <summary>Per-request correlation data (SAD 6.13).</summary>
+/// <summary>Per-request correlation data.</summary>
 public interface IRequestContext
 {
     string RequestId { get; }

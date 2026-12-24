@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Domain.Constants;
 
-/// <summary>Command channel message types sent to agents (SAD 6.9.3).</summary>
+/// <summary>Command channel message types sent to agents.</summary>
 public static class CommandTypes
 {
     public const string ConfigPush = "CONFIG_PUSH";
@@ -15,7 +15,7 @@ public static class CommandTypes
     };
 }
 
-/// <summary>Messages sent by agents to the gateway (SAD 6.9.3, Appendix B.4/B.5).</summary>
+/// <summary>Messages sent by agents to the gateway.</summary>
 public static class AgentMessageTypes
 {
     public const string Hello = "HELLO";
@@ -25,7 +25,7 @@ public static class AgentMessageTypes
     public const string Nack = "NACK";
 }
 
-/// <summary>Command queue statuses (SAD 6.9.1).</summary>
+/// <summary>Command queue statuses.</summary>
 public static class CommandStatuses
 {
     public const string Pending = "PENDING";
@@ -37,7 +37,7 @@ public static class CommandStatuses
     public static readonly IReadOnlySet<string> Final = new HashSet<string>(StringComparer.Ordinal) { Acked, Failed, Expired };
 }
 
-/// <summary>SYNC_NOW modes (SAD 6.8.4).</summary>
+/// <summary>SYNC_NOW modes.</summary>
 public static class SyncNowModes
 {
     public const string Retry = "RETRY";

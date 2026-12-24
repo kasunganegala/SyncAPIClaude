@@ -3,7 +3,7 @@ using Cigas.AutoSync.Application.Features.Gateway.Connections;
 
 namespace Cigas.AutoSync.AgentGateway.Jobs;
 
-/// <summary>Writes the in-memory last-seen times once a minute in one batch (no database write per keepalive, SAD 6.9.7).</summary>
+/// <summary>Writes the in-memory last-seen times once a minute in one batch (no database write per keepalive).</summary>
 internal sealed partial class LastSeenFlushService(
     AgentSessionRegistry registry,
     IServiceScopeFactory scopeFactory,

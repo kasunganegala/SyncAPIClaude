@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Application.Features.SyncApi.Batches;
 
-/// <summary>Receipt returned after the batch is committed (SAD Appendix B.2).</summary>
+/// <summary>Receipt returned after the batch is committed.</summary>
 public sealed record BatchReceipt(
     string BatchId,
     string OfficeId,

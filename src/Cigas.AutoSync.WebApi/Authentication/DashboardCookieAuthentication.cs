@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 namespace Cigas.AutoSync.WebApi.Authentication;
 
 /// <summary>
-/// Dashboard session (SAD 6.10): secure HTTP-only cookie, about 30 minutes, sliding. API callers get
+/// Dashboard session: secure HTTP-only cookie, about 30 minutes, sliding. API callers get
 /// 401/403 problem responses instead of redirects.
 /// </summary>
 internal static class DashboardCookieAuthentication

@@ -6,7 +6,7 @@ namespace Cigas.AutoSync.Application.Services;
 
 /// <summary>
 /// Works out sync slots in Sri Lanka time. Each office gets a stable offset inside the slot
-/// window so that 4,000 agents do not sync at the same second (SAD 6.3).
+/// window so that 4,000 agents do not sync at the same second.
 /// </summary>
 public interface ISyncScheduleCalculator
 {

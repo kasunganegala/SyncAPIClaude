@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Cigas.AutoSync.Application.Features.Dashboard.Statistics;
 
-/// <summary>GET /api/v1/dashboard/stats/rows?period=: total rows synced and the 14-day series (SAD 6.8.5).</summary>
+/// <summary>GET /api/v1/dashboard/stats/rows?period=: total rows synced and the 14-day series.</summary>
 public sealed record GetRowStatsQuery(string Period) : IQuery<RowStatsResponse>;
 
 /// <param name="ChangeVersusPreviousDay">Rows today minus rows yesterday up to the same time.</param>

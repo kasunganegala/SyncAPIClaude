@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http.Features;
 
 namespace Cigas.AutoSync.WebApi.Common;
 
-/// <summary>Reads the raw request body with a size limit (request guard, SAD 6.6.2 step 2).</summary>
+/// <summary>Reads the raw request body with a size limit (request guard).</summary>
 internal static class RequestBodyReader
 {
     public static async Task<Result<byte[]>> ReadAsync(HttpContext http, long limit, CancellationToken cancellationToken)

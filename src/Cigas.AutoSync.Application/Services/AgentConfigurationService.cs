@@ -4,7 +4,7 @@ using Cigas.AutoSync.Application.Common;
 
 namespace Cigas.AutoSync.Application.Services;
 
-/// <summary>Reads the configuration store and builds the effective settings of an office (SAD 6.9.1).</summary>
+/// <summary>Reads the configuration store and builds the effective settings of an office.</summary>
 public interface IAgentConfigurationService
 {
     Task<AgentConfig?> GetCurrentGlobalAsync(CancellationToken cancellationToken);
@@ -101,7 +101,7 @@ internal sealed class AgentConfigurationService(IStagingDbContext db) : IAgentCo
 
     internal static string FormatTime(TimeOnly time) => time.ToString(TimeFormats.HourMinute, CultureInfo.InvariantCulture);
 
-    /// <summary>CONFIG_PUSH payload (SAD Appendix B.4).</summary>
+    /// <summary>CONFIG_PUSH payload.</summary>
     private sealed record ConfigPushPayload(
         int ConfigVersion,
         IReadOnlyList<string> SyncTimes,

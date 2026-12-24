@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authentication.Certificate;
 namespace Cigas.AutoSync.WebApi.Authentication;
 
 /// <summary>
-/// Agent authentication (SAD 6.6.2 step 1, 6.10): validates the client certificate against the CIGAS agent CA
+/// Agent authentication: validates the client certificate against the CIGAS agent CA
 /// and finds the Office ID in the agent registry by certificate thumbprint. Revoked agents are authenticated
 /// but fail the ActiveAgent policy (403).
 /// </summary>

@@ -16,7 +16,7 @@ public static class GatewayTags
 
 public static class GatewayDefaults
 {
-    /// <summary>Size of the big-endian length prefix of each message (SAD Appendix B.4).</summary>
+    /// <summary>Size of the big-endian length prefix of each message.</summary>
     public const int LengthPrefixBytes = 4;
 
     public const string DevelopmentServerSubject = "CN=localhost";

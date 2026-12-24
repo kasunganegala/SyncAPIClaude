@@ -8,7 +8,7 @@ namespace Cigas.AutoSync.AgentGateway.Connections;
 
 /// <summary>
 /// One agent's live command connection. Several commands can be outstanding at once; each is answered
-/// with ACK or NACK carrying the same commandId (SAD 6.9.3).
+/// with ACK or NACK carrying the same commandId.
 /// </summary>
 internal sealed class AgentSession(ConnectionContext connection, string officeId, string? remoteIp, DateTime connectedAtUtc, TimeProvider timeProvider)
 {

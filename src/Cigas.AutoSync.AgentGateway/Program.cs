@@ -11,7 +11,7 @@ using Serilog;
 EnvironmentFile.Load();
 
 // The Agent Gateway runs as its own Windows service (Kestrel connection handler), not in IIS,
-// because IIS recycles and idles application pools (SAD 6.9.7).
+// because IIS recycles and idles application pools.
 WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,

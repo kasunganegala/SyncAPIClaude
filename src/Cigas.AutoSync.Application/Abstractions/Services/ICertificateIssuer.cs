@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Application.Abstractions.Services;
 
-/// <summary>Issues agent client certificates at enrolment (SAD 6.10).</summary>
+/// <summary>Issues agent client certificates at enrolment.</summary>
 public interface ICertificateIssuer
 {
     Task<IssuedCertificate> IssueAsync(string officeId, CancellationToken cancellationToken);

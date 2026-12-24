@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Domain.Constants;
 
-/// <summary>Results of the agent's tally check (SAD 6.3.4).</summary>
+/// <summary>Results of the agent's tally check.</summary>
 public static class TallyStatuses
 {
     public const string Tallied = "TALLIED";

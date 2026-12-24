@@ -4,7 +4,7 @@ namespace Cigas.AutoSync.Application.Abstractions.Services;
 
 /// <summary>
 /// Calls the internal endpoint of the gateway node that holds an agent's connection
-/// (POST /internal/agents/{id}/messages, SAD 6.9.2).
+/// (POST /internal/agents/{id}/messages).
 /// </summary>
 public interface IAgentGatewayClient
 {

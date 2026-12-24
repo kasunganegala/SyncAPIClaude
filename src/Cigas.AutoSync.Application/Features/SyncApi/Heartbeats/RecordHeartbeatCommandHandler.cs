@@ -7,7 +7,7 @@ namespace Cigas.AutoSync.Application.Features.SyncApi.Heartbeats;
 
 /// <summary>
 /// Records a heartbeat and its tally result, updates the dashboard summary tables and returns
-/// batch statuses, the next sync time and any undelivered commands (pull fallback, SAD 6.9.4).
+/// batch statuses, the next sync time and any undelivered commands (pull fallback).
 /// </summary>
 internal sealed class RecordHeartbeatCommandHandler(
     IStagingDbContext db,

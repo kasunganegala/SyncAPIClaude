@@ -2,7 +2,7 @@ namespace Cigas.AutoSync.Application.Services;
 
 /// <summary>
 /// Keeps dash.agent_status_current and dash.agent_daily_stats up to date in the same
-/// transaction as the caller's own writes (SAD 6.8.6).
+/// transaction as the caller's own writes.
 /// </summary>
 public interface IAgentStatusTracker
 {

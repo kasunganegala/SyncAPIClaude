@@ -12,7 +12,7 @@ public interface IDashboardClient
 
 /// <summary>
 /// Live dashboard updates (/hubs/dashboard). Clients join groups by office scope, so head office users only
-/// receive events for their offices and Treasury viewers only receive summary refreshes (SAD 6.11).
+/// receive events for their offices and Treasury viewers only receive summary refreshes.
 /// </summary>
 [Authorize(Policy = PolicyNames.DashboardViewer, AuthenticationSchemes = AuthenticationSchemes.DashboardCookie)]
 public sealed class DashboardHub : Hub<IDashboardClient>

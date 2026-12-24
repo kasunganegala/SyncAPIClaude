@@ -5,7 +5,7 @@ using Npgsql;
 
 namespace Cigas.AutoSync.Infrastructure.BackgroundJobs;
 
-/// <summary>The one-minute job that applies the time-based dashboard status rules (SAD 6.8.6).</summary>
+/// <summary>The one-minute job that applies the time-based dashboard status rules.</summary>
 internal sealed class StatusRulesJob(
     NpgsqlDataSource dataSource,
     IServiceScopeFactory scopeFactory,

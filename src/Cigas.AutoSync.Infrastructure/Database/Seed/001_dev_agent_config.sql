@@ -1,5 +1,5 @@
 -- =====================================================================
--- DEVELOPMENT SEED 001: first global agent configuration (SAD 6.9.1)
+-- DEVELOPMENT SEED 001: first global agent configuration
 -- Safe to run more than once.
 -- =====================================================================
 

@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Application.Features.SyncApi.Authentication;
 
-/// <summary>Finds the agent that owns a client certificate (SAD 6.6.2 step 1).</summary>
+/// <summary>Finds the agent that owns a client certificate.</summary>
 public sealed record AuthenticateAgentQuery(string Thumbprint) : IQuery<AgentIdentity>;
 
 public sealed record AgentIdentity(string OfficeId, string? HeadOfficeId, string OfficeType, string Status, DateTime? CertificateExpiresAt);

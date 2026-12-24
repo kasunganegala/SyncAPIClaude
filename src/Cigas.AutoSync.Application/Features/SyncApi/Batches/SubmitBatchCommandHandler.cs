@@ -8,7 +8,7 @@ namespace Cigas.AutoSync.Application.Features.SyncApi.Batches;
 
 /// <summary>
 /// Sync API pipeline after authentication and the request guard: validator, idempotency check,
-/// staging writer (one transaction) and receipt builder (SAD 6.6.2 steps 3 to 6).
+/// staging writer (one transaction) and receipt builder.
 /// </summary>
 internal sealed class SubmitBatchCommandHandler(
     IStagingDbContext db,

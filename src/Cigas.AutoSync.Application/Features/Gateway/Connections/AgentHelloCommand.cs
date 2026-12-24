@@ -6,7 +6,7 @@ namespace Cigas.AutoSync.Application.Features.Gateway.Connections;
 
 /// <summary>
 /// HELLO from an agent: the gateway checks that the Office ID matches the certificate, registers the
-/// connection, marks the agent Online and returns the PENDING items to send (SAD 6.9.3).
+/// connection, marks the agent Online and returns the PENDING items to send.
 /// </summary>
 public sealed record AgentHelloCommand(
     string CertificateOfficeId,

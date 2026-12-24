@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Application.Features.Dashboard;
 
-/// <summary>Page filters shared by the summary and the agent list (SAD 6.8.3).</summary>
+/// <summary>Page filters shared by the summary and the agent list.</summary>
 public sealed record DashboardFilter
 {
     /// <summary>Business date (Sri Lanka) for date-based figures; defaults to today.</summary>

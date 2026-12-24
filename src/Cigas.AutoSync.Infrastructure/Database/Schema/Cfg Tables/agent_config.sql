@@ -9,7 +9,7 @@
 --           jitter, keepalive and heartbeat intervals, Sync API URL and minimum agent version.
 --           Every change inserts a new version; the current configuration is the highest version.
 --           Versions are shared with cfg.agent_config_override: the application takes the highest
---           version in either table plus one, in a serializable transaction (SAD 6.9.1).
+--           version in either table plus one, in a serializable transaction.
 -- =====================================================================
 
 CREATE TABLE IF NOT EXISTS cfg.agent_config

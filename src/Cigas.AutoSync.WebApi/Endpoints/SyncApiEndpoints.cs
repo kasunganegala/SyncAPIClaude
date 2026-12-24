@@ -7,12 +7,12 @@ using Cigas.AutoSync.Application.Features.SyncApi.Heartbeats;
 namespace Cigas.AutoSync.WebApi.Endpoints;
 
 /// <summary>
-/// Sync API endpoints (SAD 6.6.1). Agents authenticate with their client certificate; every endpoint uses the
+/// Sync API endpoints. Agents authenticate with their client certificate; every endpoint uses the
 /// same request guard (rate limit per office, request timeout).
 /// </summary>
 public static class SyncApiEndpoints
 {
-    /// <summary>Route templates. The URL carries the API version (SAD 6.6.3).</summary>
+    /// <summary>Route templates. The URL carries the API version.</summary>
     private static class Routes
     {
         public const string Base = "/api/v1";

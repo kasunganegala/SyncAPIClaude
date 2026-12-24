@@ -4,7 +4,7 @@ using System.IO.Pipelines;
 
 namespace Cigas.AutoSync.AgentGateway.Connections;
 
-/// <summary>Each message is a 4-byte big-endian length followed by a UTF-8 JSON body (SAD 6.9.3, Appendix B.4).</summary>
+/// <summary>Each message is a 4-byte big-endian length followed by a UTF-8 JSON body.</summary>
 internal static class MessageFraming
 {
     public enum FrameResult

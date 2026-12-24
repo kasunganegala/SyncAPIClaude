@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Domain.Constants;
 
-/// <summary>Last sync status of an office on the dashboard (SAD 6.8.1).</summary>
+/// <summary>Last sync status of an office on the dashboard.</summary>
 public static class SyncStatuses
 {
     public const string Synced = "SYNCED";
@@ -22,7 +22,7 @@ public static class SyncStatuses
     public static readonly IReadOnlySet<string> Success = new HashSet<string>(StringComparer.Ordinal) { Synced, NoNewData };
 }
 
-/// <summary>Alert flags shown above the pie chart and used as list filters (SAD 6.8.1).</summary>
+/// <summary>Alert flags shown above the pie chart and used as list filters.</summary>
 public static class AlertFlags
 {
     public const string Rejected = "REJECTED";
