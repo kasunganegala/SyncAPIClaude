@@ -99,7 +99,7 @@ public static class DependencyInjection
     {
         services.AddAuthentication(AuthenticationSchemes.DashboardCookie)
             .AddCookie(AuthenticationSchemes.DashboardCookie, options => DashboardCookieAuthentication.Configure(options, settings.Dashboard))
-            .AddCertificate(AuthenticationSchemes.AgentCertificate, options => AgentCertificateAuthentication.Configure(options, settings.AgentAuthentication));
+            .AddCertificate(AuthenticationSchemes.AgentCertificate, AgentCertificateAuthentication.Configure);
 
         // Trust the CIGAS agent CA for agent certificates.
         services.AddOptions<CertificateAuthenticationOptions>(AuthenticationSchemes.AgentCertificate)

@@ -170,7 +170,7 @@ Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the 
 
 - **Under IIS**, the Web API runs in-process, the default for the ASP.NET Core Module. IIS handles TLS and passes the agent's client certificate straight to the app, where it appears as `HttpContext.Connection.ClientCertificate`. Client certificates set to *Accept* is what makes IIS ask for one.
 - **Under `dotnet run`**, Kestrel handles TLS instead. `AllowClientCertificates()` in `WebApi/DependencyInjection.cs` sets Kestrel to `AllowCertificate` and accepts any chain at the TLS layer, because the agent CA is private. This Kestrel setting does nothing under IIS.
-- **Either way**, the certificate authentication handler (`AgentCertificateAuthentication`) then checks the certificate against the CIGAS agent CA, and looks up the agent by thumbprint in `sync.agent_registry`.
+- **Either way**, the certificate authentication handler (`AgentCertificateAuthentication`) then checks the certificate against the CIGAS agent CA, and looks up the agent by thumbprint in `sync.agent_registry`. Revoking an agent means setting its status there to `REVOKED`; there is no revocation list.
 - **Header forwarding:** `AGENT_CERTIFICATE_FORWARDING_ENABLED` in `.env` (with header `AGENT_CERTIFICATE_FORWARDING_HEADER`, default `X-ARR-ClientCert`) is for deployments where IIS ARR or a load balancer ends TLS and passes the certificate on in a header. When that setting is on, the app trusts the header over the TLS connection. So keep it on only behind a proxy that sets the header and removes any copy sent by the caller. On a local IIS site that handles TLS itself, leave it `false`, as the repository's `.env` does.
 
 <!-- Keep in sync: the Scripts and Database sections are also in scripts/README.md. Change both files together. -->
@@ -233,7 +233,6 @@ The `.env` file in the repository root holds the values that differ between envi
 | `AGENT_CA_CERTIFICATE_PATH`, `AGENT_CA_CERTIFICATE_PASSWORD` | API, gateway | Empty | The CIGAS agent CA (PFX) and its password |
 | `AGENT_DEVELOPMENT_CA_ENABLED`, `AGENT_DEVELOPMENT_CA_PATH` | API, gateway | `true`, `.devcerts/cigas-dev-agent-ca.pfx` | `false` |
 | `AGENT_CERTIFICATE_FORWARDING_ENABLED`, `AGENT_CERTIFICATE_FORWARDING_HEADER` | API | `false`, `X-ARR-ClientCert` | `true` only behind ARR or a load balancer that sets the header and strips it from incoming requests |
-| `AGENT_CERTIFICATE_CHECK_REVOCATION` | API, gateway | `false` | `false`. The agent certificates do not say where a revocation list is, so `true` rejects every agent |
 | `AGENT_GATEWAY_NODES` | API | `gateway-1=http://localhost:7300/` | Every gateway node's internal HTTPS URL, separated by `;` |
 | `AGENT_GATEWAY_REQUIRE_SERVICE_CERTIFICATE` | API, gateway | `false` | `true` |
 | `AGENT_GATEWAY_INTERNAL_API_KEY` | API, gateway | `dev-gateway-key-change-me` | Empty (the service certificate is used instead) |
@@ -367,7 +366,6 @@ These follow the same rule in all four environments:
 | `LOG_MINIMUM_LEVEL` | `Information` |
 | `AGENT_CA_CERTIFICATE_PASSWORD`, `AGENT_GATEWAY_SERVICE_CERTIFICATE_PASSWORD`, `AGENT_GATEWAY_SERVER_CERTIFICATE_PASSWORD` | The password of each PFX file |
 | `AGENT_DEVELOPMENT_CA_ENABLED` | `false` |
-| `AGENT_CERTIFICATE_CHECK_REVOCATION` | `false`. The agent certificates do not say where a revocation list is, so `true` rejects every agent |
 | `AGENT_GATEWAY_REQUIRE_SERVICE_CERTIFICATE` | `true` |
 | `AGENT_GATEWAY_INTERNAL_API_KEY` | Empty |
 | `AGENT_GATEWAY_NODE_NAME` | On each gateway server, its own name from `AGENT_GATEWAY_NODES` |

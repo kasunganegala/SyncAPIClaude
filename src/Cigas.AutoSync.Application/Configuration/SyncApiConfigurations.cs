@@ -64,9 +64,6 @@ public sealed class AgentAuthenticationSettings
 
     /// <summary>Validate the certificate chain against the CIGAS CA (turn off only in development).</summary>
     public bool ValidateCertificateChain { get; init; } = true;
-
-    /// <summary>Check revocation lists (CRL/OCSP) during chain validation.</summary>
-    public bool CheckRevocation { get; init; }
 }
 
 public sealed class EnrolmentSettings

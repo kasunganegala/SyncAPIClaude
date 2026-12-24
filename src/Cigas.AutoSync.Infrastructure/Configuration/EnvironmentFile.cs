@@ -62,7 +62,6 @@ public static class EnvironmentFile
 
         Map(values, EnvironmentVariableNames.AgentCertificateForwardingEnabled, EnvironmentConfigurationKeys.AllowForwardedCertificate);
         Map(values, EnvironmentVariableNames.AgentCertificateForwardingHeader, EnvironmentConfigurationKeys.CertificateForwardingHeader);
-        Map(values, EnvironmentVariableNames.AgentCertificateCheckRevocation, EnvironmentConfigurationKeys.CheckRevocation);
 
         AddGatewayNodes(values);
         Map(values, EnvironmentVariableNames.GatewayInternalApiKey, EnvironmentConfigurationKeys.GatewayInternalApiKey);

@@ -47,7 +47,7 @@ public static class DependencyInjection
                     SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
                     ClientCertificateMode = ClientCertificateMode.RequireCertificate,
                     ClientCertificateValidation = (certificate, _, _) =>
-                        GatewayCertificates.ValidateAgentCertificate(certificate, caProvider, settings.AgentAuthentication.CheckRevocation),
+                        GatewayCertificates.ValidateAgentCertificate(certificate, caProvider),
                     HandshakeTimeout = TimeSpan.FromSeconds(gateway.HelloTimeoutSeconds)
                 });
                 listen.UseConnectionHandler<AgentConnectionHandler>();
