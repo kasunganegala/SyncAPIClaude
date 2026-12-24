@@ -429,4 +429,6 @@ An empty database has no agent configuration and no dashboard user, and there is
 4. Enrol one test agent and connect it to the gateway. If IIS answers *403.13*, it could not check revocation for the agent certificate: add `verifyclientcertrevocation=disable` to the `netsh http add sslcert` command in Part B step 10.
 5. Look in `C:\cigas\logs` for errors from both apps.
 
+The certificate each agent gets at enrolment is valid for one year (`Enrolment:CertificateValidityDays` in the Web API's `appsettings.json`). There is no automatic renewal, so each office must enrol again with a new code before its certificate expires.
+
 Put the expiry dates of all four certificates in a calendar. To replace one, copy in the new PFX, update `.env` and restart the app pool and the gateway service. For a new service certificate, first add its thumbprint next to the old one, separated by `,`, on the gateway servers.

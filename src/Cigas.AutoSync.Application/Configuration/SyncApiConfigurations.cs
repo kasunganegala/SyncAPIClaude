@@ -87,7 +87,8 @@ public sealed class EnrolmentSettings
     /// <summary>Where the development CA is saved so that certificates stay valid after a restart.</summary>
     public string DevelopmentCaPath { get; init; } = ".devcerts/cigas-dev-agent-ca.pfx";
 
-    public int CertificateValidityDays { get; init; } = 730;
+    /// <summary>How long an agent certificate issued at enrolment is valid (one year).</summary>
+    public int CertificateValidityDays { get; init; } = 365;
 
     public string CertificateSubjectPrefix { get; init; } = "CN=";
 
