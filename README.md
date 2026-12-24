@@ -45,7 +45,7 @@ Both use the PostgreSQL database in Docker. The project does not build Docker im
 Development logins (from `Database/Seed/003_dev_dashboard_users.sql`): `admin / Admin@12345`, `ops / Ops@12345`, `hocolombo / HeadOffice@12345`, `treasury / Treasury@12345`.
 Development enrolment codes: `DEV-ENROL-0001` (HO-COL-001) and `DEV-ENROL-0002` (SO-COL-011), or create one with `./scripts/New-EnrolmentCode.ps1`.
 
-**When to reset or re-seed:** after you change the schema SQL, run `./scripts/Reset-DevDatabase.ps1` and then `./scripts/Scaffold-DbContext.ps1` (see [Database](#database-database-first-no-migrations)). Reset again whenever you want a clean database. Seeding on its own is only needed after `Push-DatabaseSchema.ps1 -Recreate`.
+**When to reset or re-seed:** after you change the schema SQL, run `./scripts/Reset-DevDatabase.ps1` and then `./scripts/Scaffold-DbContext.ps1` (see [Database](#database-database-first-with-net-scaffold-no-ef-core-migrations)). Reset again whenever you want a clean database. Seeding on its own is only needed after `Push-DatabaseSchema.ps1 -Recreate`.
 
 ### Part B: host on local IIS
 
@@ -131,6 +131,8 @@ Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the 
 | `src/Cigas.AutoSync.AgentGateway` | Agent Gateway host: TLS command channel (port 8443) and internal API (port 7300) |
 | `tests/*.UnitTests` | Unit test projects with empty test classes |
 
+<!-- Keep in sync: the Scripts and Database sections are also in scripts/README.md. Change both files together. -->
+
 ## Scripts
 
 All scripts are in `scripts/`, work in Windows PowerShell 5.1 and PowerShell 7, and are run from the repository root. They take the database name, login and port from `.env` (through `_Common.ps1`), the same values `docker-compose.yml` uses.
@@ -148,7 +150,7 @@ All scripts are in `scripts/`, work in Windows PowerShell 5.1 and PowerShell 7, 
 | `Invoke-Tests.ps1` | Runs `dotnet build` and `dotnet test` for the whole solution, and stops at the first failure; run it before you push. |
 | `_Common.ps1` | Shared settings (the database values read from `.env`, the container name and connection string) and helper functions that the other scripts load; you never run it directly. |
 
-## Database (database first, no migrations)
+## Database (database first with .net Scaffold, no EF Core migrations)
 
 The SQL files in `src/Cigas.AutoSync.Infrastructure/Database/Schema` are the source of truth.
 

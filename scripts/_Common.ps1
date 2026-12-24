@@ -9,6 +9,8 @@ $script:ComposeFile     = Join-Path $RepoRoot 'docker-compose.yml'
 $script:EnvironmentFile = Join-Path $RepoRoot '.env'
 
 # Reads KEY=value lines from the .env file (# starts a comment; values may be quoted), the same way the apps do.
+# Returns a hashtable of the values, which is empty when the file does not exist.
+# Used by: this file only, to fill $EnvironmentValues when a script loads it.
 function Read-EnvironmentFile([string] $Path) {
     $values = @{}
     if (-not (Test-Path $Path)) { return $values }
@@ -33,7 +35,8 @@ function Read-EnvironmentFile([string] $Path) {
 
 $script:EnvironmentValues = Read-EnvironmentFile $EnvironmentFile
 
-# A real environment variable wins over .env, then the development default.
+# Returns one setting by name. A real environment variable wins over .env, then the development default.
+# Used by: this file only, to set the database host, name, user, password and port below.
 function Get-EnvironmentSetting([string] $Name, [string] $Default) {
     $value = [Environment]::GetEnvironmentVariable($Name)
     if (-not $value) { $value = $EnvironmentValues[$Name] }
@@ -51,10 +54,16 @@ $script:DatabaseFolder  = Join-Path $RepoRoot 'src/Cigas.AutoSync.Infrastructure
 $script:ContainerDatabaseFolder = '/database'   # docker-compose mounts the Database folder here
 $script:ConnectionString = "Host=$DatabaseHost;Port=$DatabasePort;Database=$DatabaseName;Username=$DatabaseUser;Password=$DatabasePassword"
 
+# Prints a progress message ("==> ...") in cyan, so the steps of a script stand out from the tool output.
+# Used by: Invoke-DevSetup, New-EnrolmentCode, Push-DatabaseSchema, Scaffold-DbContext, Seed-DevelopmentData,
+# Start-DevDatabase and Stop-DevDatabase, and by Invoke-SqlFile below.
 function Write-Step([string] $Message) {
     Write-Host "==> $Message" -ForegroundColor Cyan
 }
 
+# Stops the script with a clear error when a program it needs (docker or dotnet) is not installed or not on PATH.
+# Used by: Invoke-DevSetup, Invoke-Tests and Scaffold-DbContext (dotnet), Start-DevDatabase and Stop-DevDatabase
+# (docker), and by Assert-ContainerRunning below (docker).
 function Assert-Command([string] $Name) {
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
         throw "'$Name' was not found on PATH."
@@ -64,11 +73,14 @@ function Assert-Command([string] $Name) {
 # Runs a native command without treating its stderr output as an error. With ErrorActionPreference = Stop,
 # Windows PowerShell 5.1 stops at the first stderr line when stderr is redirected (2>$null) or in the ISE, and
 # docker and psql write normal progress there. Check $LASTEXITCODE afterwards.
+# Used by: Start-DevDatabase and Stop-DevDatabase, and by Assert-ContainerRunning and Invoke-Psql below.
 function Invoke-NativeCommand([scriptblock] $ScriptBlock) {
     $ErrorActionPreference = 'Continue'
     & $ScriptBlock
 }
 
+# Stops the script when the database container is not running, and says to run Start-DevDatabase.ps1 first.
+# Used by: New-EnrolmentCode, Push-DatabaseSchema and Seed-DevelopmentData, before they run any SQL.
 function Assert-ContainerRunning {
     Assert-Command 'docker'
     $state = Invoke-NativeCommand { docker inspect -f '{{.State.Running}}' $ContainerName 2>$null }
@@ -77,6 +89,10 @@ function Assert-ContainerRunning {
     }
 }
 
+# Runs SQL with psql inside the database container: either the text in -Command or the file in -ContainerFile
+# (a path inside the container). -Database defaults to the development database. Stops at the first SQL error.
+# Windows PowerShell 5.1 drops double quotes in native arguments, so do not use them in -Command.
+# Used by: New-EnrolmentCode and Push-DatabaseSchema (-Recreate), and by Invoke-SqlFile below.
 function Invoke-Psql {
     param(
         [string] $Database = $DatabaseName,
@@ -93,6 +109,9 @@ function Invoke-Psql {
     }
 }
 
+# Applies one .sql file from the Infrastructure/Database folder: prints its name, turns its path on this machine
+# into the path inside the container, and runs it with Invoke-Psql.
+# Used by: Invoke-SqlFolder and Invoke-SchemaScripts below.
 function Invoke-SqlFile([System.IO.FileInfo] $File) {
     $root = [System.IO.Path]::GetFullPath($DatabaseFolder)
     $relative = $File.FullName.Substring($root.Length + 1).Replace('\', '/')
@@ -100,6 +119,9 @@ function Invoke-SqlFile([System.IO.FileInfo] $File) {
     Invoke-Psql -ContainerFile "$ContainerDatabaseFolder/$relative"
 }
 
+# Applies every .sql file directly in a subfolder of Infrastructure/Database, in name order. Shows a warning when
+# the folder has none.
+# Used by: Seed-DevelopmentData, for the Seed folder.
 function Invoke-SqlFolder([string] $SubFolder) {
     $folder = Join-Path $DatabaseFolder $SubFolder
     $files = Get-ChildItem -Path $folder -Filter '*.sql' -File | Sort-Object Name
@@ -120,6 +142,8 @@ $script:SchemaTableFolders = @('Sync Tables', 'Cfg Tables', 'Dashboard Tables', 
 # Orders table files so every table is created after the tables its foreign keys reference.
 # Each file's table is read from "CREATE TABLE [IF NOT EXISTS] schema.table" and its
 # dependencies from "REFERENCES schema.table" (references to tables outside the folders are ignored).
+# Stops with an error when a file has no CREATE TABLE or when tables reference each other in a circle.
+# Used by: Invoke-SchemaScripts below.
 function Get-TableFilesInDependencyOrder([System.IO.FileInfo[]] $Files) {
     $byTable = [ordered]@{}
     $dependencies = @{}
@@ -158,8 +182,9 @@ function Get-TableFilesInDependencyOrder([System.IO.FileInfo[]] $Files) {
     return $ordered
 }
 
-# Schema order: 001_schemas.sql first (schemas), then the table files in
-# foreign key order, then the remaining root scripts, which can reference those tables.
+# Applies all the SQL in Infrastructure/Database/Schema. Order: 001_schemas.sql first (schemas), then the table
+# files in foreign key order, then the remaining root scripts, which can reference those tables.
+# Used by: Push-DatabaseSchema (and through it Reset-DevDatabase and Invoke-DevSetup).
 function Invoke-SchemaScripts {
     $schemaFolder = Join-Path $DatabaseFolder 'Schema'
     $rootFiles = @(Get-ChildItem -Path $schemaFolder -Filter '*.sql' -File | Sort-Object Name)
