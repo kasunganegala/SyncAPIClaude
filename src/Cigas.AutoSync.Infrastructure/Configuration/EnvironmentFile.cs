@@ -51,7 +51,6 @@ public static class EnvironmentFile
         var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
         AddConnectionString(values);
-        Map(values, EnvironmentVariableNames.AllowedHosts, EnvironmentConfigurationKeys.AllowedHosts);
         Map(values, EnvironmentVariableNames.LogMinimumLevel, EnvironmentConfigurationKeys.SerilogMinimumLevel);
         AddLogDirectory(values, configuration);
 
@@ -75,6 +74,18 @@ public static class EnvironmentFile
         Map(values, EnvironmentVariableNames.GatewayServerCertificatePassword, EnvironmentConfigurationKeys.GatewayServerCertificatePassword);
         AddList(values, EnvironmentVariableNames.GatewayAllowedServiceThumbprints, EnvironmentConfigurationKeys.GatewayAllowedServiceThumbprints);
 
+        configuration.AddInMemoryCollection(values);
+        return configuration;
+    }
+
+    /// <summary>
+    /// Limits the host names the app answers to (ALLOWED_HOSTS). Web API only: the Agent Gateway reads the same .env
+    /// but is called by its own internal host name, which this list does not contain.
+    /// </summary>
+    public static IConfigurationManager AddAllowedHosts(this IConfigurationManager configuration)
+    {
+        var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        Map(values, EnvironmentVariableNames.AllowedHosts, EnvironmentConfigurationKeys.AllowedHosts);
         configuration.AddInMemoryCollection(values);
         return configuration;
     }

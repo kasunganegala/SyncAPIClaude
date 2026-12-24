@@ -13,7 +13,7 @@ using Serilog;
 EnvironmentFile.Load();
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-builder.Configuration.AddEnvironmentFileSettings();
+builder.Configuration.AddEnvironmentFileSettings().AddAllowedHosts();
 
 builder.Host.UseSerilog((context, services, logger) => logger
     .ReadFrom.Configuration(context.Configuration)
