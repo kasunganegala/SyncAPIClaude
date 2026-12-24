@@ -72,9 +72,6 @@ public sealed class AgentAuthenticationSettings
     /// safe only behind a proxy that sets it and removes any copy sent by the caller.
     /// </summary>
     public bool AllowForwardedCertificate { get; init; }
-
-    /// <summary>Validate the certificate chain against the CIGAS CA (turn off only in development).</summary>
-    public bool ValidateCertificateChain { get; init; } = true;
 }
 
 public sealed class EnrolmentSettings
