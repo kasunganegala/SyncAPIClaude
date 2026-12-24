@@ -13,12 +13,14 @@ namespace Cigas.AutoSync.WebApi.Authentication;
 /// </summary>
 internal static partial class AgentCertificateAuthentication
 {
-    public static void Configure(CertificateAuthenticationOptions options, AgentAuthenticationSettings settings)
+    public static void Configure(CertificateAuthenticationOptions options)
     {
         options.AllowedCertificateTypes = CertificateTypes.Chained;
         options.ValidateCertificateUse = true;
         options.ValidateValidityPeriod = true;
-        options.RevocationMode = settings.CheckRevocation ? X509RevocationMode.Online : X509RevocationMode.NoCheck;
+        // Agents are revoked in sync.agent_registry. The issued certificates name no revocation list, so an online
+        // check could never succeed and would reject every agent.
+        options.RevocationMode = X509RevocationMode.NoCheck;
         options.ChainTrustValidationMode = X509ChainTrustMode.CustomRootTrust;
         options.Events = new CertificateAuthenticationEvents
         {

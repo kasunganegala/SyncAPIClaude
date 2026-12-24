@@ -24,7 +24,6 @@ public static class EnvironmentVariableNames
 
     public const string AgentCertificateForwardingEnabled = "AGENT_CERTIFICATE_FORWARDING_ENABLED";
     public const string AgentCertificateForwardingHeader = "AGENT_CERTIFICATE_FORWARDING_HEADER";
-    public const string AgentCertificateCheckRevocation = "AGENT_CERTIFICATE_CHECK_REVOCATION";
 
     public const string GatewayNodes = "AGENT_GATEWAY_NODES";
     public const string GatewayInternalApiKey = "AGENT_GATEWAY_INTERNAL_API_KEY";
@@ -59,7 +58,6 @@ public static class EnvironmentConfigurationKeys
 
     public const string AllowForwardedCertificate = Root + "AgentAuthentication:AllowForwardedCertificate";
     public const string CertificateForwardingHeader = Root + "AgentAuthentication:CertificateForwardingHeader";
-    public const string CheckRevocation = Root + "AgentAuthentication:CheckRevocation";
 
     public const string GatewayNodes = Root + "AgentGateway:Nodes";
     public const string GatewayInternalApiKey = Root + "AgentGateway:InternalApiKey";

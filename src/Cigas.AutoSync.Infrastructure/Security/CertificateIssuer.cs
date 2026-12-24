@@ -45,7 +45,13 @@ internal sealed class CertificateIssuer : ICertificateIssuer, IAgentCaProvider, 
             [new Oid(CertificateConstants.ClientAuthenticationOid, CertificateConstants.ClientAuthenticationName)], true));
         request.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(request.PublicKey, false));
 
+        // Backdated for agents whose clock is slow, but a certificate cannot start before the CA that signs it.
         DateTimeOffset notBefore = new DateTimeOffset(_clock.UtcNow).AddMinutes(-5);
+        if (notBefore < ca.NotBefore)
+        {
+            notBefore = ca.NotBefore;
+        }
+
         DateTimeOffset notAfter = notBefore.AddDays(_settings.CertificateValidityDays);
         if (notAfter > ca.NotAfter)
         {

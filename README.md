@@ -170,8 +170,8 @@ Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the 
 
 - **Under IIS**, the Web API runs in-process, the default for the ASP.NET Core Module. IIS handles TLS and passes the agent's client certificate straight to the app, where it appears as `HttpContext.Connection.ClientCertificate`. Client certificates set to *Accept* is what makes IIS ask for one.
 - **Under `dotnet run`**, Kestrel handles TLS instead. `AllowClientCertificates()` in `WebApi/DependencyInjection.cs` sets Kestrel to `AllowCertificate` and accepts any chain at the TLS layer, because the agent CA is private. This Kestrel setting does nothing under IIS.
-- **Either way**, the certificate authentication handler (`AgentCertificateAuthentication`) then checks the certificate against the CIGAS agent CA, and looks up the agent by thumbprint in `sync.agent_registry`.
-- **Header forwarding:** `AGENT_CERTIFICATE_FORWARDING_ENABLED` in `.env` (with header `AGENT_CERTIFICATE_FORWARDING_HEADER`, default `X-ARR-ClientCert`) is for deployments where IIS ARR or a load balancer ends TLS and passes the certificate on in a header. When that setting is on, the app trusts the header over the TLS connection. So keep it on only behind a proxy that sets the header and removes any copy sent by the caller. On a local IIS site that handles TLS itself, leave it `false`, as the repository's `.env` does.
+- **Either way**, the certificate authentication handler (`AgentCertificateAuthentication`) then checks the certificate against the CIGAS agent CA, and looks up the agent by thumbprint in `sync.agent_registry`. Revoking an agent means setting its status there to `REVOKED`; there is no revocation list.
+- **Header forwarding:** `AGENT_CERTIFICATE_FORWARDING_ENABLED` in `.env` (with header `AGENT_CERTIFICATE_FORWARDING_HEADER`, default `X-ARR-ClientCert`) is for deployments where IIS ARR or a load balancer ends TLS and passes the certificate on in a header. It is off when the value is missing or empty. When that setting is on, the app trusts the header over the TLS connection. So keep it on only behind a proxy that sets the header and removes any copy sent by the caller. On a local IIS site that handles TLS itself, leave it `false`, as the repository's `.env` does.
 
 <!-- Keep in sync: the Scripts and Database sections are also in scripts/README.md. Change both files together. -->
 
@@ -220,6 +220,7 @@ The `.env` file in the repository root holds the values that differ between envi
 
 - **Who reads it:** the Web API and the Agent Gateway (at startup, from the first `.env` found in their own folder or a parent folder, or at the path in `CIGAS_ENV_FILE`), `docker-compose.yml` (the database container), and the scripts in `scripts/` (the database login).
 - **Precedence:** a real environment variable with the same name wins over the file. For example, a value set on the IIS app pool or on the Windows service overrides `.env`, which suits secrets you do not want in a file. Values that are empty in `.env` fall back to `appsettings.json` and the code defaults.
+- **Special characters:** put a value that contains `$` in single quotes, for example `'pa$word'`. Otherwise `docker-compose` replaces `$word` with a variable and the database gets a different password from the apps. Quote a value that contains a space followed by `#`.
 - **Paths:** relative paths are resolved against the folder that holds `.env`.
 - **How it works:** `Infrastructure/Configuration/EnvironmentFile.cs` loads the file into environment variables before the host starts, then maps each value onto the configuration key the app binds. For example, `STAGING_DB_*` becomes `ConnectionStrings:StagingDb`. Other keys pass straight through as environment variables, so `ASPNETCORE_ENVIRONMENT` or any `SyncApiConfigurations__Section__Setting` name can also go in the file.
 
@@ -233,7 +234,6 @@ The `.env` file in the repository root holds the values that differ between envi
 | `AGENT_CA_CERTIFICATE_PATH`, `AGENT_CA_CERTIFICATE_PASSWORD` | API, gateway | Empty | The CIGAS agent CA (PFX) and its password |
 | `AGENT_DEVELOPMENT_CA_ENABLED`, `AGENT_DEVELOPMENT_CA_PATH` | API, gateway | `true`, `.devcerts/cigas-dev-agent-ca.pfx` | `false` |
 | `AGENT_CERTIFICATE_FORWARDING_ENABLED`, `AGENT_CERTIFICATE_FORWARDING_HEADER` | API | `false`, `X-ARR-ClientCert` | `true` only behind ARR or a load balancer that sets the header and strips it from incoming requests |
-| `AGENT_CERTIFICATE_CHECK_REVOCATION` | API, gateway | `false` | `false`. The agent certificates do not say where a revocation list is, so `true` rejects every agent |
 | `AGENT_GATEWAY_NODES` | API | `gateway-1=http://localhost:7300/` | Every gateway node's internal HTTPS URL, separated by `;` |
 | `AGENT_GATEWAY_REQUIRE_SERVICE_CERTIFICATE` | API, gateway | `false` | `true` |
 | `AGENT_GATEWAY_INTERNAL_API_KEY` | API, gateway | `dev-gateway-key-change-me` | Empty (the service certificate is used instead) |
@@ -257,7 +257,7 @@ Every environment runs the same code. What differs is one `.env` file per server
 | --- | --- |
 | `.env` | **Change it for every environment.** This is the only settings file you must edit. Copy it to `C:\cigas\.env` on each server and set the values in [Step 3](#step-3-fill-in-the-env-file). |
 | `appsettings.json` (Web API and gateway) | No change. It holds the limits, timings and dashboard rules that are the same everywhere. |
-| `appsettings.<Environment>.json` | Optional. To give one environment a different limit or timing, add for example `appsettings.QA.json` next to `appsettings.json` with only the settings that differ. `.env` wins where both set the same value. `appsettings.Development.json` is not read outside Development. |
+| `appsettings.<Environment>.json` | Optional. To give one environment a different limit or timing, add for example `appsettings.QA.json` next to `appsettings.json` with only the settings that differ. `.env` wins where both set the same value. A list such as `WorkingDays` is merged item by item, so a shorter list there keeps the last items of `appsettings.json`; to shorten a list, change `appsettings.json` itself. `appsettings.Development.json` is not read outside Development. |
 | `Properties/launchSettings.json` | No change. Only `dotnet run` and Visual Studio on a developer machine use it, and it is not published. Its profiles always set `Development`, which wins over `.env`. |
 | `web.config` (Web API) | Do not edit it. `dotnet publish -p:EnvironmentName=<Environment>` writes `ASPNETCORE_ENVIRONMENT` into it. |
 
@@ -319,12 +319,12 @@ Each environment needs its own set. Never use a QA certificate in Production, or
    $ca = New-SelfSignedCertificate -Type Custom -Subject 'CN=CIGAS Agent CA QA, O=GovTech Sri Lanka (Pvt) Ltd' `
        -KeyAlgorithm RSA -KeyLength 4096 -HashAlgorithm SHA256 -KeyExportPolicy Exportable `
        -KeyUsage CertSign, CRLSign -TextExtension '2.5.29.19={critical}{text}ca=1' `
-       -NotBefore (Get-Date).AddDays(-1) -NotAfter (Get-Date).AddYears(10) -CertStoreLocation Cert:\LocalMachine\My
+       -NotAfter (Get-Date).AddYears(10) -CertStoreLocation Cert:\LocalMachine\My
    Export-PfxCertificate -Cert $ca -FilePath C:\cigas\certs\cigas-agent-ca-qa.pfx -Password $password
    Export-Certificate -Cert $ca -FilePath C:\cigas\certs\cigas-agent-ca-qa.cer
    Remove-Item "Cert:\LocalMachine\My\$($ca.Thumbprint)" -DeleteKey
    ```
-   Keep the `-NotBefore` line. Enrolment fails with a server error while the CA is less than five minutes old. Keep a backup of the PFX and its password somewhere safe: if you lose or replace this CA, every agent must enrol again.
+   Keep a backup of the PFX and its password somewhere safe: if you lose or replace this CA, every agent must enrol again.
 2. **Web API service certificate** (example for QA):
    ```powershell
    $password = Read-Host 'PFX password' -AsSecureString
@@ -367,7 +367,6 @@ These follow the same rule in all four environments:
 | `LOG_MINIMUM_LEVEL` | `Information` |
 | `AGENT_CA_CERTIFICATE_PASSWORD`, `AGENT_GATEWAY_SERVICE_CERTIFICATE_PASSWORD`, `AGENT_GATEWAY_SERVER_CERTIFICATE_PASSWORD` | The password of each PFX file |
 | `AGENT_DEVELOPMENT_CA_ENABLED` | `false` |
-| `AGENT_CERTIFICATE_CHECK_REVOCATION` | `false`. The agent certificates do not say where a revocation list is, so `true` rejects every agent |
 | `AGENT_GATEWAY_REQUIRE_SERVICE_CERTIFICATE` | `true` |
 | `AGENT_GATEWAY_INTERNAL_API_KEY` | Empty |
 | `AGENT_GATEWAY_NODE_NAME` | On each gateway server, its own name from `AGENT_GATEWAY_NODES` |
@@ -429,5 +428,7 @@ An empty database has no agent configuration and no dashboard user, and there is
 3. Sign in at `POST /api/v1/dashboard/auth/login` with the first administrator.
 4. Enrol one test agent and connect it to the gateway. If IIS answers *403.13*, it could not check revocation for the agent certificate: add `verifyclientcertrevocation=disable` to the `netsh http add sslcert` command in Part B step 10.
 5. Look in `C:\cigas\logs` for errors from both apps.
+
+The certificate each agent gets at enrolment is valid for one year (`Enrolment:CertificateValidityDays` in the Web API's `appsettings.json`). There is no automatic renewal, so each office must enrol again with a new code before its certificate expires.
 
 Put the expiry dates of all four certificates in a calendar. To replace one, copy in the new PFX, update `.env` and restart the app pool and the gateway service. For a new service certificate, first add its thumbprint next to the old one, separated by `,`, on the gateway servers.

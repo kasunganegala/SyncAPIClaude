@@ -34,12 +34,13 @@ internal static partial class GatewayCertificates
     }
 
     /// <summary>Accepts only certificates issued by the CIGAS agent CA (the registry check follows in the connection handler).</summary>
-    public static bool ValidateAgentCertificate(X509Certificate2 certificate, IAgentCaProvider caProvider, bool checkRevocation)
+    public static bool ValidateAgentCertificate(X509Certificate2 certificate, IAgentCaProvider caProvider)
     {
         using var chain = new X509Chain();
         chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
         chain.ChainPolicy.CustomTrustStore.Add(caProvider.CaCertificate);
-        chain.ChainPolicy.RevocationMode = checkRevocation ? X509RevocationMode.Online : X509RevocationMode.NoCheck;
+        // Agents are revoked in sync.agent_registry; the issued certificates name no revocation list to check.
+        chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
         chain.ChainPolicy.VerificationFlags = X509VerificationFlags.NoFlag;
         return chain.Build(certificate);
     }

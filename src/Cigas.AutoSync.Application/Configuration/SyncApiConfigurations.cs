@@ -39,7 +39,14 @@ public sealed class SyncApiSettings
     /// <summary>Maximum size after decompression, to stop gzip bombs.</summary>
     public long MaxDecompressedBytes { get; init; } = 100 * 1024 * 1024;
 
-    public IReadOnlyList<string> SupportedSchemaVersions { get; init; } = ["1.0"];
+    /// <summary>
+    /// Null when not configured; read <see cref="AcceptedSchemaVersions"/>. No default here, because the configuration
+    /// binder adds to a default list instead of replacing it.
+    /// </summary>
+    public IReadOnlyList<string>? SupportedSchemaVersions { get; init; }
+
+    /// <summary>Batch schema versions the Sync API accepts.</summary>
+    public IReadOnlyList<string> AcceptedSchemaVersions => SupportedSchemaVersions ?? ["1.0"];
 
     /// <summary>Requests allowed per office in each rate-limit window.</summary>
     public int RateLimitPermitLimit { get; init; } = 30;
@@ -60,13 +67,11 @@ public sealed class AgentAuthenticationSettings
     /// <summary>Header that carries the client certificate when TLS ends at IIS/ARR or the load balancer.</summary>
     public string CertificateForwardingHeader { get; init; } = "X-ARR-ClientCert";
 
-    public bool AllowForwardedCertificate { get; init; } = true;
-
-    /// <summary>Validate the certificate chain against the CIGAS CA (turn off only in development).</summary>
-    public bool ValidateCertificateChain { get; init; } = true;
-
-    /// <summary>Check revocation lists (CRL/OCSP) during chain validation.</summary>
-    public bool CheckRevocation { get; init; }
+    /// <summary>
+    /// Trust the certificate in that header. Off unless it is turned on: the header proves nothing by itself, so it is
+    /// safe only behind a proxy that sets it and removes any copy sent by the caller.
+    /// </summary>
+    public bool AllowForwardedCertificate { get; init; }
 }
 
 public sealed class EnrolmentSettings
@@ -82,7 +87,8 @@ public sealed class EnrolmentSettings
     /// <summary>Where the development CA is saved so that certificates stay valid after a restart.</summary>
     public string DevelopmentCaPath { get; init; } = ".devcerts/cigas-dev-agent-ca.pfx";
 
-    public int CertificateValidityDays { get; init; } = 730;
+    /// <summary>How long an agent certificate issued at enrolment is valid (one year).</summary>
+    public int CertificateValidityDays { get; init; } = 365;
 
     public string CertificateSubjectPrefix { get; init; } = "CN=";
 
@@ -204,7 +210,14 @@ public sealed class DashboardSettings
     /// <summary>Month-end view opens at this time on the last day of the month (18:00).</summary>
     public string MonthEndViewFromTime { get; init; } = "18:00";
 
-    public IReadOnlyList<DayOfWeek> WorkingDays { get; init; } =
+    /// <summary>
+    /// Null when not configured; read <see cref="EffectiveWorkingDays"/>. No default here, because the configuration
+    /// binder adds to a default list instead of replacing it.
+    /// </summary>
+    public IReadOnlyList<DayOfWeek>? WorkingDays { get; init; }
+
+    /// <summary>Working days used by the status rules (Monday to Friday unless configured).</summary>
+    public IReadOnlyList<DayOfWeek> EffectiveWorkingDays => WorkingDays ??
         [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday];
 
     /// <summary>First month of the financial year (Sri Lanka government: January).</summary>

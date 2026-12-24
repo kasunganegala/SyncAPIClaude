@@ -22,7 +22,7 @@ internal sealed class WorkingHours(IOptions<SyncApiConfigurations> options) : IW
 
     public TimeOnly MonthEndViewFromTime => Parse(_settings.MonthEndViewFromTime);
 
-    public bool IsWorkingDay(DateOnly date) => _settings.WorkingDays.Contains(date.DayOfWeek);
+    public bool IsWorkingDay(DateOnly date) => _settings.EffectiveWorkingDays.Contains(date.DayOfWeek);
 
     public bool IsWorkingTime(DateTimeOffset nowLocal)
     {

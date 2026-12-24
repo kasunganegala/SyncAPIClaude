@@ -51,18 +51,19 @@ public static class EnvironmentFile
         var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
         AddConnectionString(values);
-        Map(values, EnvironmentVariableNames.AllowedHosts, EnvironmentConfigurationKeys.AllowedHosts);
         Map(values, EnvironmentVariableNames.LogMinimumLevel, EnvironmentConfigurationKeys.SerilogMinimumLevel);
         AddLogDirectory(values, configuration);
 
         MapPath(values, EnvironmentVariableNames.AgentCaCertificatePath, EnvironmentConfigurationKeys.EnrolmentCaCertificatePath);
         Map(values, EnvironmentVariableNames.AgentCaCertificatePassword, EnvironmentConfigurationKeys.EnrolmentCaCertificatePassword);
         Map(values, EnvironmentVariableNames.AgentDevelopmentCaEnabled, EnvironmentConfigurationKeys.EnrolmentAllowDevelopmentCa);
-        MapPath(values, EnvironmentVariableNames.AgentDevelopmentCaPath, EnvironmentConfigurationKeys.EnrolmentDevelopmentCaPath);
+        values[EnvironmentConfigurationKeys.EnrolmentDevelopmentCaPath] = ResolvePath(
+            Get(EnvironmentVariableNames.AgentDevelopmentCaPath)
+            ?? configuration[EnvironmentConfigurationKeys.EnrolmentDevelopmentCaPath]
+            ?? new EnrolmentSettings().DevelopmentCaPath);
 
         Map(values, EnvironmentVariableNames.AgentCertificateForwardingEnabled, EnvironmentConfigurationKeys.AllowForwardedCertificate);
         Map(values, EnvironmentVariableNames.AgentCertificateForwardingHeader, EnvironmentConfigurationKeys.CertificateForwardingHeader);
-        Map(values, EnvironmentVariableNames.AgentCertificateCheckRevocation, EnvironmentConfigurationKeys.CheckRevocation);
 
         AddGatewayNodes(values);
         Map(values, EnvironmentVariableNames.GatewayInternalApiKey, EnvironmentConfigurationKeys.GatewayInternalApiKey);
@@ -76,6 +77,18 @@ public static class EnvironmentFile
         Map(values, EnvironmentVariableNames.GatewayServerCertificatePassword, EnvironmentConfigurationKeys.GatewayServerCertificatePassword);
         AddList(values, EnvironmentVariableNames.GatewayAllowedServiceThumbprints, EnvironmentConfigurationKeys.GatewayAllowedServiceThumbprints);
 
+        configuration.AddInMemoryCollection(values);
+        return configuration;
+    }
+
+    /// <summary>
+    /// Limits the host names the app answers to (ALLOWED_HOSTS). Web API only: the Agent Gateway reads the same .env
+    /// but is called by its own internal host name, which this list does not contain.
+    /// </summary>
+    public static IConfigurationManager AddAllowedHosts(this IConfigurationManager configuration)
+    {
+        var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        Map(values, EnvironmentVariableNames.AllowedHosts, EnvironmentConfigurationKeys.AllowedHosts);
         configuration.AddInMemoryCollection(values);
         return configuration;
     }
@@ -197,14 +210,13 @@ public static class EnvironmentFile
         values[EnvironmentConfigurationKeys.StagingDbConnectionString] = builder.ConnectionString;
     }
 
-    /// <summary>LOG_DIRECTORY keeps each app's log file name and moves it into that folder.</summary>
+    /// <summary>
+    /// LOG_DIRECTORY keeps each app's log file name and moves it into that folder. Without it, the path in appsettings
+    /// is resolved like every other path, not against the current folder (System32 for a Windows service).
+    /// </summary>
     private static void AddLogDirectory(Dictionary<string, string?> values, IConfiguration configuration)
     {
-        if (Get(EnvironmentVariableNames.LogDirectory) is not { } directory)
-        {
-            return;
-        }
-
+        string? directory = Get(EnvironmentVariableNames.LogDirectory);
         foreach (IConfigurationSection sink in configuration.GetSection(EnvironmentConfigurationKeys.SerilogWriteTo).GetChildren())
         {
             string? path = sink[EnvironmentConfigurationKeys.SerilogPathArgument];
@@ -212,7 +224,7 @@ public static class EnvironmentFile
                 && !string.IsNullOrWhiteSpace(path))
             {
                 values[sink.Path + EnvironmentFileSyntax.ConfigurationSeparator + EnvironmentConfigurationKeys.SerilogPathArgument] =
-                    Path.Combine(ResolvePath(directory), Path.GetFileName(path));
+                    directory is null ? ResolvePath(path) : Path.Combine(ResolvePath(directory), Path.GetFileName(path));
             }
         }
     }
