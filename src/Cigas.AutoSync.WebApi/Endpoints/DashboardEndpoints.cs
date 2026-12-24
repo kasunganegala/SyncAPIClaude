@@ -52,18 +52,21 @@ public static class DashboardEndpoints
         // slot progress.
         group.MapGet(Routes.Summary, GetSummaryAsync)
             .WithName(EndpointNames.DashboardSummary).WithSummary(EndpointSummaries.DashboardSummary)
+            .WithDescription(EndpointDescriptions.DashboardSummary)
             .Produces<DashboardSummaryResponse>();
 
         // Totals the rows synced for the user's offices. Query: period (today or month). Returns 200 with the total,
         // today's rows, change against yesterday and a 14-day series.
         group.MapGet(Routes.RowStats, GetRowStatsAsync)
             .WithName(EndpointNames.DashboardRowStats).WithSummary(EndpointSummaries.DashboardRowStats)
+            .WithDescription(EndpointDescriptions.DashboardRowStats)
             .Produces<RowStatsResponse>().ProducesValidationProblem();
 
         // Ranks the user's offices. Query: metric (rows or failures), period (today or month) and n (how many). Returns
         // 200 with the top offices.
         group.MapGet(Routes.TopAgents, GetTopAgentsAsync)
             .WithName(EndpointNames.DashboardTopAgents).WithSummary(EndpointSummaries.DashboardTopAgents)
+            .WithDescription(EndpointDescriptions.DashboardTopAgents)
             .Produces<TopAgentsResponse>().ProducesValidationProblem();
 
         // Lists the user's offices with filters, sorting and paging. Query: the summary filters plus syncStatus, flag,
@@ -71,6 +74,7 @@ public static class DashboardEndpoints
         group.MapGet(Routes.Agents, GetAgentsAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgents).WithSummary(EndpointSummaries.DashboardAgents)
+            .WithDescription(EndpointDescriptions.DashboardAgents)
             .Produces<PagedResult<AgentListItem>>().ProducesValidationProblem();
 
         // Exports the filtered agent list as CSV. Query: the same filters and sort as the agent list (no paging).
@@ -78,6 +82,7 @@ public static class DashboardEndpoints
         group.MapGet(Routes.AgentsExport, ExportAgentsAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgentsExport).WithSummary(EndpointSummaries.DashboardAgentsExport)
+            .WithDescription(EndpointDescriptions.DashboardAgentsExport)
             .Produces(StatusCodes.Status200OK, contentType: ContentTypes.Csv);
 
         // Reads everything about one office. Route: officeId is the office. Returns 200 with status, registry data,
@@ -85,6 +90,7 @@ public static class DashboardEndpoints
         group.MapGet(Routes.AgentDetail, GetAgentDetailAsync)
             .RequireAuthorization(PolicyNames.DashboardOperator)
             .WithName(EndpointNames.DashboardAgentDetail).WithSummary(EndpointSummaries.DashboardAgentDetail)
+            .WithDescription(EndpointDescriptions.DashboardAgentDetail)
             .Produces<AgentDetailResponse>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status403Forbidden);
 
         // Data for the Check dialog. Route: officeId is the office. Returns 200 with its oldest batch not yet applied
@@ -92,6 +98,7 @@ public static class DashboardEndpoints
         group.MapGet(Routes.ReceivedBatch, GetReceivedBatchAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardReceivedBatch).WithSummary(EndpointSummaries.DashboardReceivedBatch)
+            .WithDescription(EndpointDescriptions.DashboardReceivedBatch)
             .Produces<ReceivedBatchResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
         // Runs a row action (RETRY, CHECK, FORCE_SYNC, CHECK_STATUS or RECONFIG_PUSH) for one office. Route: officeId;
@@ -100,6 +107,7 @@ public static class DashboardEndpoints
         group.MapPost(Routes.AgentAction, PostActionAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardAgentAction).WithSummary(EndpointSummaries.DashboardAgentAction)
+            .WithDescription(EndpointDescriptions.DashboardAgentAction)
             .Produces<AgentActionResponse>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status403Forbidden);
 
@@ -108,6 +116,7 @@ public static class DashboardEndpoints
         group.MapPost(Routes.BulkAction, PostBulkActionAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardBulkAction).WithSummary(EndpointSummaries.DashboardBulkAction)
+            .WithDescription(EndpointDescriptions.DashboardBulkAction)
             .Produces<BulkActionResponse>(StatusCodes.Status202Accepted).ProducesValidationProblem();
 
         // Reads the delivery status of an action's command. Route: commandId is the ID the action returned. Returns 200
@@ -115,6 +124,7 @@ public static class DashboardEndpoints
         group.MapGet(Routes.ActionStatus, GetActionStatusAsync)
             .RequireAuthorization(PolicyNames.DashboardActor)
             .WithName(EndpointNames.DashboardActionStatus).WithSummary(EndpointSummaries.DashboardActionStatus)
+            .WithDescription(EndpointDescriptions.DashboardActionStatus)
             .Produces<CommandStatusResponse>().ProducesProblem(StatusCodes.Status404NotFound);
 
         // Lists audit entries, newest first. Query: officeId, action, userName, from and to (business dates), page and
@@ -122,6 +132,7 @@ public static class DashboardEndpoints
         group.MapGet(Routes.AuditLog, GetAuditLogAsync)
             .RequireAuthorization(PolicyNames.Administrator)
             .WithName(EndpointNames.DashboardAuditLog).WithSummary(EndpointSummaries.DashboardAuditLog)
+            .WithDescription(EndpointDescriptions.DashboardAuditLog)
             .Produces<PagedResult<AuditLogItem>>().ProducesValidationProblem();
 
         // Dashboard sign-in, sign-out and current user. Login is anonymous (rate limited); the others need a session.
@@ -133,6 +144,7 @@ public static class DashboardEndpoints
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.Login)
             .WithName(EndpointNames.Login).WithSummary(EndpointSummaries.Login)
+            .WithDescription(EndpointDescriptions.Login)
             .Produces<DashboardUserInfo>().ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden);
 
@@ -140,6 +152,7 @@ public static class DashboardEndpoints
         auth.MapPost(Routes.Logout, LogoutAsync)
             .RequireAuthorization(PolicyNames.DashboardViewer)
             .WithName(EndpointNames.Logout).WithSummary(EndpointSummaries.Logout)
+            .WithDescription(EndpointDescriptions.Logout)
             .Produces(StatusCodes.Status204NoContent);
 
         // Reads the signed-in user from the session cookie. No inputs. Returns 200 with ID, name, display name, role and
@@ -147,6 +160,7 @@ public static class DashboardEndpoints
         auth.MapGet(Routes.Me, GetMe)
             .RequireAuthorization(PolicyNames.DashboardViewer)
             .WithName(EndpointNames.Me).WithSummary(EndpointSummaries.Me)
+            .WithDescription(EndpointDescriptions.Me)
             .Produces<DashboardUserInfo>();
 
         return app;

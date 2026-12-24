@@ -39,7 +39,43 @@ public static class EndpointNames
     public const string Me = "DashboardMe";
 }
 
+/// <summary>Short title of each endpoint in the API reference (OpenAPI summary).</summary>
 public static class EndpointSummaries
+{
+    public const string SubmitBatch = "Submit batch";
+    public const string Heartbeat = "Send heartbeat";
+    public const string GetBatch = "Get batch status";
+    public const string GetAgentConfig = "Get agent configuration";
+    public const string Enrol = "Enrol agent";
+
+    public const string GetGlobalConfig = "Get global configuration";
+    public const string UpdateGlobalConfig = "Update global configuration";
+    public const string GetOfficeConfig = "Get office configuration";
+    public const string SetOfficeOverride = "Set office configuration override";
+    public const string SendAgentCommand = "Send command to agent";
+    public const string BroadcastCommand = "Broadcast command";
+    public const string GetCommand = "Get command status";
+    public const string PingAgent = "Ping agent";
+
+    public const string DashboardSummary = "Get dashboard summary";
+    public const string DashboardAgents = "List agents";
+    public const string DashboardAgentsExport = "Export agents to CSV";
+    public const string DashboardAgentDetail = "Get agent details";
+    public const string DashboardReceivedBatch = "Get received batch";
+    public const string DashboardRowStats = "Get row statistics";
+    public const string DashboardTopAgents = "Get top agents";
+    public const string DashboardAgentAction = "Run agent action";
+    public const string DashboardBulkAction = "Run bulk agent action";
+    public const string DashboardActionStatus = "Get action status";
+    public const string DashboardAuditLog = "Get audit log";
+
+    public const string Login = "Log in";
+    public const string Logout = "Log out";
+    public const string Me = "Get current user";
+}
+
+/// <summary>Text under the title of each endpoint in the API reference (OpenAPI description).</summary>
+public static class EndpointDescriptions
 {
     public const string SubmitBatch = "Submit a batch (gzip JSON). 201 new + receipt; 200 duplicate + original receipt.";
     public const string Heartbeat = "Agent status; returns batch statuses, next sync time and pending commands.";
@@ -71,6 +107,17 @@ public static class EndpointSummaries
     public const string Login = "Sign in with user name and password; sets the session cookie.";
     public const string Logout = "Sign out and clear the session cookie.";
     public const string Me = "The signed-in user.";
+}
+
+/// <summary>How the API reference describes the ways to authenticate.</summary>
+public static class AuthenticationDescriptions
+{
+    public const string AgentCertificate = "**Authentication:** agent certificate.";
+    public const string DashboardCookie = "**Authentication:** login cookie.";
+    public const string None = "**Authentication:** none.";
+
+    public const string AgentCertificateScheme = "Client certificate issued to the Sync Agent by the enrol endpoint, sent in the TLS handshake.";
+    public const string DashboardCookieScheme = "Session cookie set by the dashboard login endpoint. The browser sends it after a successful login.";
 }
 
 public static class CsvHeaders

@@ -39,6 +39,7 @@ public static class SyncApiEndpoints
         agent.MapPost(Routes.Batches, SubmitBatchAsync)
             .WithName(EndpointNames.SubmitBatch)
             .WithSummary(EndpointSummaries.SubmitBatch)
+            .WithDescription(EndpointDescriptions.SubmitBatch)
             .Accepts<BatchPayload>(ContentTypes.Json)
             .Produces<BatchReceipt>(StatusCodes.Status201Created)
             .Produces<BatchReceipt>(StatusCodes.Status200OK)
@@ -56,6 +57,7 @@ public static class SyncApiEndpoints
         agent.MapPost(Routes.Heartbeat, RecordHeartbeatAsync)
             .WithName(EndpointNames.Heartbeat)
             .WithSummary(EndpointSummaries.Heartbeat)
+            .WithDescription(EndpointDescriptions.Heartbeat)
             .Produces<HeartbeatResponse>()
             .ProducesValidationProblem();
 
@@ -64,6 +66,7 @@ public static class SyncApiEndpoints
         agent.MapGet(Routes.BatchById, GetBatchStatusAsync)
             .WithName(EndpointNames.GetBatch)
             .WithSummary(EndpointSummaries.GetBatch)
+            .WithDescription(EndpointDescriptions.GetBatch)
             .Produces<BatchStatusResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -72,6 +75,7 @@ public static class SyncApiEndpoints
         agent.MapGet(Routes.Config, GetConfigAsync)
             .WithName(EndpointNames.GetAgentConfig)
             .WithSummary(EndpointSummaries.GetAgentConfig)
+            .WithDescription(EndpointDescriptions.GetAgentConfig)
             .Produces<AgentConfigResponse>();
 
         // No certificate needed: registers an agent once and issues its client certificate. Body: officeId,
@@ -82,6 +86,7 @@ public static class SyncApiEndpoints
             .RequireRateLimiting(RateLimitPolicies.Enrolment)
             .WithName(EndpointNames.Enrol)
             .WithSummary(EndpointSummaries.Enrol)
+            .WithDescription(EndpointDescriptions.Enrol)
             .Produces<EnrolAgentResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status409Conflict);
