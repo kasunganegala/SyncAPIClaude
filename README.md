@@ -220,6 +220,7 @@ The `.env` file in the repository root holds the values that differ between envi
 
 - **Who reads it:** the Web API and the Agent Gateway (at startup, from the first `.env` found in their own folder or a parent folder, or at the path in `CIGAS_ENV_FILE`), `docker-compose.yml` (the database container), and the scripts in `scripts/` (the database login).
 - **Precedence:** a real environment variable with the same name wins over the file. For example, a value set on the IIS app pool or on the Windows service overrides `.env`, which suits secrets you do not want in a file. Values that are empty in `.env` fall back to `appsettings.json` and the code defaults.
+- **Special characters:** put a value that contains `$` in single quotes, for example `'pa$word'`. Otherwise `docker-compose` replaces `$word` with a variable and the database gets a different password from the apps. Quote a value that contains a space followed by `#`.
 - **Paths:** relative paths are resolved against the folder that holds `.env`.
 - **How it works:** `Infrastructure/Configuration/EnvironmentFile.cs` loads the file into environment variables before the host starts, then maps each value onto the configuration key the app binds. For example, `STAGING_DB_*` becomes `ConnectionStrings:StagingDb`. Other keys pass straight through as environment variables, so `ASPNETCORE_ENVIRONMENT` or any `SyncApiConfigurations__Section__Setting` name can also go in the file.
 
