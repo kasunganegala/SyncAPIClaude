@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Cigas.AutoSync.Application.Features.SyncApi.Enrolment;
 
-/// <summary>POST /api/v1/enrol: one-time agent registration with an enrolment code (SAD 6.6.1, 10.7).</summary>
+/// <summary>POST /api/v1/enrol: one-time agent registration with an enrolment code.</summary>
 public sealed record EnrolAgentCommand(string OfficeId, string EnrolmentCode, string? AgentVersion) : ICommand<EnrolAgentResponse>;
 
 /// <param name="CertificatePfxBase64">Client certificate and private key (PKCS#12), base64.</param>

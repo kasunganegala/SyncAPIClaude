@@ -6,8 +6,8 @@ using Cigas.AutoSync.Infrastructure.Constants;
 namespace Cigas.AutoSync.AgentGateway.Security;
 
 /// <summary>
-/// Protects the internal endpoint: only the Configuration Manager may call it, with its service certificate
-/// (SAD 6.9.2, 6.10). In development a shared key can be used instead.
+/// Protects the internal endpoint: only the Configuration Manager may call it, with its service certificate.
+/// In development a shared key can be used instead.
 /// </summary>
 internal sealed class ServiceCallerFilter(IOptions<SyncApiConfigurations> options) : IEndpointFilter
 {

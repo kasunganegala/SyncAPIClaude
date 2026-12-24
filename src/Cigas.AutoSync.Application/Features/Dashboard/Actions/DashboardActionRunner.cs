@@ -5,7 +5,7 @@ namespace Cigas.AutoSync.Application.Features.Dashboard.Actions;
 
 /// <summary>
 /// Re-checks role, office scope and the enablement rule, then sends the command through the
-/// Configuration Manager (SAD 6.8.4, 6.8.6). Every action is written to the audit log.
+/// Configuration Manager. Every action is written to the audit log.
 /// </summary>
 internal interface IDashboardActionRunner
 {

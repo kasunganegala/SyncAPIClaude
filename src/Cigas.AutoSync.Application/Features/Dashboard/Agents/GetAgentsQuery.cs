@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace Cigas.AutoSync.Application.Features.Dashboard.Agents;
 
-/// <summary>GET /api/v1/dashboard/agents: paged agent list with filters and allowed actions (SAD 6.8.3, 6.8.6).</summary>
+/// <summary>GET /api/v1/dashboard/agents: paged agent list with filters and allowed actions.</summary>
 public sealed record GetAgentsQuery : IQuery<PagedResult<AgentListItem>>
 {
     public DashboardFilter Filter { get; init; } = new();

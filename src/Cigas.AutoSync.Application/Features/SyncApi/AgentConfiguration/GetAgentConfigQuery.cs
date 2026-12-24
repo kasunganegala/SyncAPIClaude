@@ -3,10 +3,10 @@ using Cigas.AutoSync.Application.Services;
 
 namespace Cigas.AutoSync.Application.Features.SyncApi.AgentConfiguration;
 
-/// <summary>GET /api/v1/config: pull fallback for the agent's current settings (SAD 6.6.1).</summary>
+/// <summary>GET /api/v1/config: pull fallback for the agent's current settings.</summary>
 public sealed record GetAgentConfigQuery(string OfficeId) : IQuery<AgentConfigResponse>;
 
-/// <summary>Settings for the agent, including the minimum agent version so older agents update first (SAD 6.6.3).</summary>
+/// <summary>Settings for the agent, including the minimum agent version so older agents update first.</summary>
 public sealed record AgentConfigResponse(
     int ConfigVersion,
     IReadOnlyList<string> SyncTimes,

@@ -2,7 +2,7 @@ using Cigas.AutoSync.Application.Services;
 
 namespace Cigas.AutoSync.Application.Features.Dashboard.Agents;
 
-/// <summary>GET /api/v1/dashboard/agents/{officeId}: batches, heartbeats, receipts, tally checks and commands (SAD 6.8.3).</summary>
+/// <summary>GET /api/v1/dashboard/agents/{officeId}: batches, heartbeats, receipts, tally checks and commands.</summary>
 public sealed record GetAgentDetailQuery(string OfficeId) : IQuery<AgentDetailResponse>;
 
 public sealed record AgentDetailResponse(

@@ -5,7 +5,7 @@ namespace Cigas.AutoSync.Application.Features.ConfigManager.Commands;
 
 /// <summary>
 /// POST /api/v1/agents/{id}/ping: pings the agent now and waits up to 10 s for the reply
-/// (dashboard Check status). The result updates the agent status (SAD 6.8.4).
+/// (dashboard Check status). The result updates the agent status.
 /// </summary>
 public sealed record PingAgentCommand(string OfficeId, string? Reason) : ICommand<PingResponse>;
 
@@ -50,7 +50,7 @@ internal sealed class AgentPinger(
         }
         else
         {
-            // The latest PING failed: Network error in working hours, Offline outside them (SAD 6.8.2).
+            // The latest PING failed: Network error in working hours, Offline outside them.
             status.AgentStatus = workingHours.IsWorkingTime(clock.Now) ? AgentStatuses.NetworkError : AgentStatuses.Offline;
         }
 

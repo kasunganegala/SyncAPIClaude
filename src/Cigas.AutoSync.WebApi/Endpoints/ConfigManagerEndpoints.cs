@@ -6,12 +6,12 @@ using Cigas.AutoSync.Application.Services;
 namespace Cigas.AutoSync.WebApi.Endpoints;
 
 /// <summary>
-/// Configuration Manager API endpoints (SAD 6.9.2), used by the dashboard with the user's session, role and office scope.
+/// Configuration Manager API endpoints, used by the dashboard with the user's session, role and office scope.
 /// The gateway's internal endpoint (POST /internal/agents/{id}/messages) is in the Agent Gateway host.
 /// </summary>
 public static class ConfigManagerEndpoints
 {
-    /// <summary>Route templates. The URL carries the API version (SAD 6.6.3).</summary>
+    /// <summary>Route templates. The URL carries the API version.</summary>
     private static class Routes
     {
         public const string Base = "/api/v1";

@@ -77,7 +77,7 @@ public static class DependencyInjection
         var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) };
         if (!string.IsNullOrWhiteSpace(settings.ServiceCertificatePath))
         {
-            // The Configuration Manager calls the gateway with its service certificate (SAD 6.10).
+            // The Configuration Manager calls the gateway with its service certificate.
             handler.SslOptions.ClientCertificates =
             [
                 X509CertificateLoader.LoadPkcs12FromFile(settings.ServiceCertificatePath, settings.ServiceCertificatePassword)

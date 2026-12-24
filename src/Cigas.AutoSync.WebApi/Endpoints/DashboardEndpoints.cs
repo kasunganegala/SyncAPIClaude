@@ -15,12 +15,12 @@ using Microsoft.AspNetCore.Authentication;
 namespace Cigas.AutoSync.WebApi.Endpoints;
 
 /// <summary>
-/// Operations Dashboard API endpoints (SAD 6.8.6), including dashboard login, logout and current user (SAD 6.10).
+/// Operations Dashboard API endpoints, including dashboard login, logout and current user.
 /// Office scope is enforced in every query.
 /// </summary>
 public static class DashboardEndpoints
 {
-    /// <summary>Route templates. The URL carries the API version (SAD 6.6.3).</summary>
+    /// <summary>Route templates. The URL carries the API version.</summary>
     private static class Routes
     {
         public const string Group = "/api/v1/dashboard";
@@ -372,7 +372,7 @@ public static class DashboardEndpoints
         return "\"" + safe.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
     }
 
-    /// <summary>Page filters (SAD 6.8.3): date, head office, office type, agent status, search.</summary>
+    /// <summary>Page filters: date, head office, office type, agent status, search.</summary>
     public sealed record FilterParameters(DateOnly? Date, string? HeadOfficeId, string? OfficeType, string? AgentStatus, string? Q)
     {
         public DashboardFilter ToFilter() => new()

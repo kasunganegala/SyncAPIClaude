@@ -4,7 +4,7 @@ using Cigas.AutoSync.Application.Services;
 namespace Cigas.AutoSync.Application.Features.Dashboard.StatusRules;
 
 /// <summary>
-/// The one-minute job that applies the time-based rules to dash.agent_status_current (SAD 6.8.6):
+/// The one-minute job that applies the time-based rules to dash.agent_status_current:
 /// agent status (Online, Offline, Network error, Unknown), Delayed, Day closed, Not closed,
 /// Month-end missed and Not started, then re-evaluates the last sync status.
 /// </summary>
@@ -139,7 +139,7 @@ internal sealed class ApplyStatusRulesCommandHandler(
         await db.SaveChangesAsync(cancellationToken);
         ApplicationLog.StatusRulesApplied(logger, changed);
 
-        // Dashboard pages refresh from the summary tables every minute (SAD 6.8.3).
+        // Dashboard pages refresh from the summary tables every minute.
         await notifier.PublishAsync(new DashboardEvent(DashboardEventTypes.SummaryChanged, null, null, new { changed }, clock.Now), cancellationToken);
         return changed;
     }

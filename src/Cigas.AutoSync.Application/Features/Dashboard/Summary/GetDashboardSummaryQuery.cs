@@ -3,7 +3,7 @@ using Cigas.AutoSync.Application.Services;
 
 namespace Cigas.AutoSync.Application.Features.Dashboard.Summary;
 
-/// <summary>GET /api/v1/dashboard/summary: the landing page (SAD 6.8.3, wireframe W1).</summary>
+/// <summary>GET /api/v1/dashboard/summary: the landing page.</summary>
 public sealed record GetDashboardSummaryQuery(DashboardFilter Filter) : IQuery<DashboardSummaryResponse>;
 
 public sealed record DashboardSummaryResponse(
@@ -56,7 +56,7 @@ internal sealed class GetDashboardSummaryQueryHandler(
         DateOnly yesterday = date.AddDays(-1);
         string? scopeId = user.Role == DashboardRoles.HeadOfficeUser ? user.HeadOfficeId : null;
 
-        // Inactive offices are not counted (SAD 6.8.1).
+        // Inactive offices are not counted.
         var agents = await scope.Apply(db.AgentOverviews())
             .Where(a => a.RegistryStatus == AgentRegistryStatuses.Active)
             .ApplyFilter(query.Filter)

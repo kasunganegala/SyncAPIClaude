@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Cigas.AutoSync.Application.Features.Gateway.Contracts;
 
-/// <summary>Command sent from the server to an agent (SAD Appendix B.4).</summary>
+/// <summary>Command sent from the server to an agent.</summary>
 public sealed record CommandMessage
 {
     public required Guid CommandId { get; init; }
@@ -19,7 +19,7 @@ public sealed record CommandMessage
     public JsonElement? Payload { get; init; }
 }
 
-/// <summary>Agent reply to a command (SAD Appendix B.5).</summary>
+/// <summary>Agent reply to a command.</summary>
 public sealed record AgentReply
 {
     public required Guid CommandId { get; init; }

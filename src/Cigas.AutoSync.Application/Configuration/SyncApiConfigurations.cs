@@ -33,7 +33,7 @@ public sealed class TimeZoneSettings
 
 public sealed class SyncApiSettings
 {
-    /// <summary>Maximum compressed request body (SAD 6.6.2: 10 MB).</summary>
+    /// <summary>Maximum compressed request body (10 MB).</summary>
     public long MaxPayloadBytes { get; init; } = 10 * 1024 * 1024;
 
     /// <summary>Maximum size after decompression, to stop gzip bombs.</summary>
@@ -128,19 +128,19 @@ public sealed class AgentGatewaySettings
 
     public string? ServerCertificatePassword { get; init; }
 
-    /// <summary>Gateway closes a connection with no traffic for this long (SAD 6.9.5: 90 s).</summary>
+    /// <summary>Gateway closes a connection with no traffic for this long (90 s).</summary>
     public int SilenceTimeoutSeconds { get; init; } = 90;
 
-    /// <summary>How often the gateway checks for silent connections (SAD 6.9.5: 15 s).</summary>
+    /// <summary>How often the gateway checks for silent connections (15 s).</summary>
     public int SilenceCheckSeconds { get; init; } = 15;
 
     /// <summary>Time allowed between the TLS handshake and HELLO.</summary>
     public int HelloTimeoutSeconds { get; init; } = 10;
 
-    /// <summary>Largest message body (SAD 6.9.3: 64 KB).</summary>
+    /// <summary>Largest message body (64 KB).</summary>
     public int MaxMessageBytes { get; init; } = 64 * 1024;
 
-    /// <summary>How often last-seen times are written to the database (SAD 6.9.7: once a minute).</summary>
+    /// <summary>How often last-seen times are written to the database (once a minute).</summary>
     public int LastSeenFlushSeconds { get; init; } = 60;
 
     /// <summary>Thumbprints of service certificates allowed to call the internal endpoint.</summary>
@@ -174,25 +174,25 @@ public sealed class DashboardSettings
 
     public int BulkActionLimit { get; init; } = 200;
 
-    /// <summary>How often the time-based status rules run (SAD 6.8.6: one minute).</summary>
+    /// <summary>How often the time-based status rules run (one minute).</summary>
     public int StatusRulesIntervalSeconds { get; init; } = 60;
 
-    /// <summary>Command connection counts as open when a keepalive arrived within this time (SAD 6.8.2: 90 s).</summary>
+    /// <summary>Command connection counts as open when a keepalive arrived within this time (90 s).</summary>
     public int OnlineKeepaliveSeconds { get; init; } = 90;
 
-    /// <summary>PullOnly agents count as online when contacted within this time (SAD 6.8.2: 70 min).</summary>
+    /// <summary>PullOnly agents count as online when contacted within this time (70 min).</summary>
     public int PullOnlyOnlineMinutes { get; init; } = 70;
 
-    /// <summary>Lost connection becomes Network error when not re-established in this time (SAD 6.8.2: 2 min).</summary>
+    /// <summary>Lost connection becomes Network error when not re-established in this time (2 min).</summary>
     public int NetworkErrorGraceMinutes { get; init; } = 2;
 
-    /// <summary>No contact for this many days makes the agent Unknown (SAD 6.8.2: 3 days).</summary>
+    /// <summary>No contact for this many days makes the agent Unknown (3 days).</summary>
     public int UnknownAfterDays { get; init; } = 3;
 
-    /// <summary>A sync slot passed more than this long ago without a sync is Delayed (SAD 6.8.1: 1 hour).</summary>
+    /// <summary>A sync slot passed more than this long ago without a sync is Delayed (1 hour).</summary>
     public int DelayedAfterMinutes { get; init; } = 60;
 
-    /// <summary>Working-day time by which an agent should have connected (SAD 6.9.5: 10:00).</summary>
+    /// <summary>Working-day time by which an agent should have connected (10:00).</summary>
     public string NotStartedFlagTime { get; init; } = "10:00";
 
     /// <summary>Start of working hours, used for the Network error rule.</summary>
@@ -201,7 +201,7 @@ public sealed class DashboardSettings
     /// <summary>End of working hours (the daily cut-off), used for the Network error rule.</summary>
     public string WorkingDayEndTime { get; init; } = "22:00";
 
-    /// <summary>Month-end view opens at this time on the last day of the month (SAD 6.8.3: 18:00).</summary>
+    /// <summary>Month-end view opens at this time on the last day of the month (18:00).</summary>
     public string MonthEndViewFromTime { get; init; } = "18:00";
 
     public IReadOnlyList<DayOfWeek> WorkingDays { get; init; } =

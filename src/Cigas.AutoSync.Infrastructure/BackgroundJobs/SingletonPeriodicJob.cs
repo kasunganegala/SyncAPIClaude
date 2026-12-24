@@ -7,7 +7,7 @@ namespace Cigas.AutoSync.Infrastructure.BackgroundJobs;
 
 /// <summary>
 /// Runs work on a fixed interval in a new DI scope. A PostgreSQL advisory lock makes sure only one
-/// Web API instance runs the job at a time (the API runs as two or more instances, SAD 6.6).
+/// Web API instance runs the job at a time (the API runs as two or more instances).
 /// </summary>
 internal abstract class SingletonPeriodicJob(
     NpgsqlDataSource dataSource,

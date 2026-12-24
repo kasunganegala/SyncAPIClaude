@@ -8,7 +8,7 @@ public static class SyncLogLevels
     public const string Error = "ERROR";
 }
 
-/// <summary>Events written to sync.sync_log (SAD 14.1).</summary>
+/// <summary>Events written to sync.sync_log.</summary>
 public static class SyncLogEvents
 {
     public const string BatchReceived = "BATCH_RECEIVED";
@@ -26,7 +26,7 @@ public static class SyncLogEvents
     public const string CommandExpired = "COMMAND_EXPIRED";
 }
 
-/// <summary>Actions written to audit.audit_log (SAD 14.1).</summary>
+/// <summary>Actions written to audit.audit_log.</summary>
 public static class AuditActions
 {
     public const string Login = "LOGIN";

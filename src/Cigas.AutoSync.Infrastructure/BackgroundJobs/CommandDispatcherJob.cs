@@ -6,7 +6,7 @@ using Npgsql;
 namespace Cigas.AutoSync.Infrastructure.BackgroundJobs;
 
 /// <summary>
-/// Command dispatcher (SAD 6.9.1): sends PENDING commands to connected agents through their gateway
+/// Command dispatcher: sends PENDING commands to connected agents through their gateway
 /// node and expires overdue commands.
 /// </summary>
 internal sealed class CommandDispatcherJob(

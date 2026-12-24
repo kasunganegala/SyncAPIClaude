@@ -107,7 +107,7 @@ public static class ErrorMessages
         public const string ReasonRequired = "A reason is required for this action.";
     }
 
-    /// <summary>Tooltips for disabled row actions (SAD 6.8.4).</summary>
+    /// <summary>Tooltips for disabled row actions.</summary>
     public static class ActionReasons
     {
         public const string RetryDisabled = "Retry is only available when the last sync status is not Synced, Received or Retrying.";

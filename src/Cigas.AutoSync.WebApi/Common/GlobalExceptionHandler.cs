@@ -5,7 +5,7 @@ namespace Cigas.AutoSync.WebApi.Common;
 /// <summary>
 /// Last-resort handler for unexpected exceptions. Expected failures use the Result pattern; anything
 /// thrown is logged with the request ID and returned as a 500 problem without internal details.
-/// Database outages become 503 so that agents retry (SAD 6.6.2 step 5).
+/// Database outages become 503 so that agents retry.
 /// </summary>
 internal sealed partial class GlobalExceptionHandler(IProblemDetailsService problemDetailsService, ILogger<GlobalExceptionHandler> logger)
     : IExceptionHandler

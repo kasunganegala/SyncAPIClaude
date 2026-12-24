@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Domain.Constants;
 
-/// <summary>Values of sync.batches.status (SAD Appendix A.2).</summary>
+/// <summary>Values of sync.batches.status.</summary>
 public static class BatchStatuses
 {
     public const string Accepted = "ACCEPTED";
@@ -9,7 +9,7 @@ public static class BatchStatuses
     public const string Rejected = "REJECTED";
 }
 
-/// <summary>Batch status names returned to agents in receipts and heartbeat responses (SAD Appendix B).</summary>
+/// <summary>Batch status names returned to agents in receipts and heartbeat responses.</summary>
 public static class BatchStatusNames
 {
     public const string Accepted = "Accepted";

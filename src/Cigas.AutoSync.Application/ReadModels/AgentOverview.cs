@@ -1,7 +1,7 @@
 namespace Cigas.AutoSync.Application.ReadModels;
 
 /// <summary>
-/// One office as shown on the dashboard: registry row plus its current status (SAD 6.8).
+/// One office as shown on the dashboard: registry row plus its current status.
 /// Built with EF Core (<see cref="AgentOverviewQueries.AgentOverviews"/>), not a database view.
 /// Status fields are null when the office has no status row yet.
 /// </summary>

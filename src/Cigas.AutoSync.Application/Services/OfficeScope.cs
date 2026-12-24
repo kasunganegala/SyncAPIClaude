@@ -1,7 +1,7 @@
 namespace Cigas.AutoSync.Application.Services;
 
 /// <summary>
-/// Office scope of the signed-in user, enforced on the server in every query (SAD 6.11).
+/// Office scope of the signed-in user, enforced on the server in every query.
 /// Head office users see their head office and its sub offices; other roles see all offices.
 /// </summary>
 public interface IOfficeScope

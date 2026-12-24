@@ -5,7 +5,7 @@ namespace Cigas.AutoSync.AgentGateway.Jobs;
 
 /// <summary>
 /// On start, removes connection rows this node left behind; on stop, closes every connection so agents
-/// reconnect to the other node after their random delay (SAD 6.9.5).
+/// reconnect to the other node after their random delay.
 /// </summary>
 internal sealed partial class GatewayNodeLifetimeService(
     AgentSessionRegistry registry,

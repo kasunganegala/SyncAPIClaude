@@ -4,7 +4,7 @@ namespace Cigas.AutoSync.Application.Features.Gateway.Connections;
 
 /// <summary>
 /// Writes the in-memory last-seen times of a gateway node in one batch, once a minute
-/// (no database write per keepalive, SAD 6.9.7).
+/// (no database write per keepalive).
 /// </summary>
 public sealed record FlushLastSeenCommand(string GatewayNode, IReadOnlyDictionary<string, DateTime> LastSeenUtc) : ICommand;
 

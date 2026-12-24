@@ -5,7 +5,7 @@ namespace Cigas.AutoSync.WebApi.Middleware;
 
 /// <summary>
 /// Gives every request a request ID (from X-Request-ID or new), returns it in the response and adds it,
-/// with the office ID or user name, to every log entry (SAD 6.13).
+/// with the office ID or user name, to every log entry.
 /// </summary>
 internal sealed class RequestCorrelationMiddleware(RequestDelegate next)
 {

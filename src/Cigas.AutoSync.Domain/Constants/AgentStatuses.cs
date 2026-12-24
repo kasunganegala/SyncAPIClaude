@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Domain.Constants;
 
-/// <summary>Whether the agent itself can be reached (SAD 6.8.2).</summary>
+/// <summary>Whether the agent itself can be reached.</summary>
 public static class AgentStatuses
 {
     public const string Online = "ONLINE";

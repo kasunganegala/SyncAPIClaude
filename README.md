@@ -3,9 +3,9 @@
 ## Summary
 Backend for the CIGAS Auto Syncing Solution (Solution Architecture v3.1), covering:
 
-- **Sync API** (SAD 6.6): enrolment, batch upload, batch status, heartbeat, agent configuration. Agents authenticate with client certificates (mTLS).
-- **Configuration Manager API, Agent Gateway and command channel** (SAD 6.9): global and per-office configuration, commands (CONFIG_PUSH, SYNC_NOW, RESYNC, UPDATE_AGENT, PING), broadcast, and a Windows-service gateway that keeps the agents' outbound TLS connection open.
-- **Operations dashboard backend** (SAD 6.8): login (local users table), summary, agents list and detail, statistics, actions, audit log, and live updates over SignalR. No UI.
+- **Sync API**: enrolment, batch upload, batch status, heartbeat, agent configuration. Agents authenticate with client certificates (mTLS).
+- **Configuration Manager API, Agent Gateway and command channel**: global and per-office configuration, commands (CONFIG_PUSH, SYNC_NOW, RESYNC, UPDATE_AGENT, PING), broadcast, and a Windows-service gateway that keeps the agents' outbound TLS connection open.
+- **Operations dashboard backend**: login (local users table), summary, agents list and detail, statistics, actions, audit log, and live updates over SignalR. No UI.
 
 ## Local Deployment
 
@@ -49,7 +49,7 @@ Development enrolment codes: `DEV-ENROL-0001` (HO-COL-001) and `DEV-ENROL-0002` 
 
 ### Part B: host on local IIS
 
-The Web API runs in IIS. The Agent Gateway does not: it runs as a Windows service, because IIS recycles and idles app pools, which would drop the agents' open connections (SAD 6.9.7).
+The Web API runs in IIS. The Agent Gateway does not: it runs as a Windows service, because IIS recycles and idles app pools, which would drop the agents' open connections.
 
 Both apps go under one folder, `C:\cigas`, with one `.env` file at its top: the Web API in `C:\cigas\api` and the gateway in `C:\cigas\agent-gateway`. Each app finds `C:\cigas\.env` by searching up from its own folder. Relative paths in that file (the agent CA and the logs) then point into `C:\cigas` for both apps, and publishing again never overwrites the settings.
 

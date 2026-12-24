@@ -27,7 +27,7 @@ public static class DependencyInjection
     {
         public const string Name = "v1";
         public const string Title = "CIGAS Auto Sync API";
-        public const string Description = "Sync API (SAD 6.6), Configuration Manager API (SAD 6.9) and Dashboard API (SAD 6.8).";
+        public const string Description = "Sync API, Configuration Manager API and Dashboard API.";
     }
 
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
@@ -137,7 +137,7 @@ public static class DependencyInjection
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-            // Limits apply per certificate (office), never per source IP: many offices share proxy addresses (SAD 6.9.6).
+            // Limits apply per certificate (office), never per source IP: many offices share proxy addresses.
             options.AddPolicy(RateLimitPolicies.PerOffice, http => RateLimitPartition.GetFixedWindowLimiter(
                 http.User.FindFirstValue(ClaimNames.OfficeId) ?? string.Empty,
                 _ => new FixedWindowRateLimiterOptions

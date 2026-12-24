@@ -1,6 +1,6 @@
 namespace Cigas.AutoSync.Application.Features.ConfigManager.Configuration;
 
-/// <summary>Global agent settings (SAD 6.9.2 PUT /config/global).</summary>
+/// <summary>Global agent settings (PUT /config/global).</summary>
 public sealed record GlobalConfigSettings
 {
     /// <summary>Sync slot start times in Sri Lanka time, HH:mm (for example 10:00, 13:00, 15:00).</summary>

@@ -21,7 +21,7 @@ public static class OverrideSettingNames
     };
 }
 
-/// <summary>Sources of an effective setting (SAD 6.8.4 Reconfig).</summary>
+/// <summary>Sources of an effective setting, for the Reconfig action.</summary>
 public static class SettingSources
 {
     public const string Global = "global";

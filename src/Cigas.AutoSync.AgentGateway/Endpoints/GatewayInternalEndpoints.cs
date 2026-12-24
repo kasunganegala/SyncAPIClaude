@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace Cigas.AutoSync.AgentGateway.Endpoints;
 
 /// <summary>
-/// Internal gateway endpoints (not exposed outside the data centre, SAD 6.9.2). The Configuration Manager
+/// Internal gateway endpoints (not exposed outside the data centre). The Configuration Manager
 /// asks this node to deliver one message to a connected agent and gets the agent's reply.
 /// </summary>
 public static class GatewayInternalEndpoints

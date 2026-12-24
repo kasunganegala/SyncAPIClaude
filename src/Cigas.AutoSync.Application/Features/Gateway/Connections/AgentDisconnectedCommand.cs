@@ -5,7 +5,7 @@ namespace Cigas.AutoSync.Application.Features.Gateway.Connections;
 
 /// <summary>
 /// A command connection closed. With a BYE (clean stop) the agent is Offline at once; without one the
-/// one-minute status rules decide between Network error and Offline after the grace period (SAD 6.8.2, 6.9.5).
+/// one-minute status rules decide between Network error and Offline after the grace period.
 /// </summary>
 /// <param name="ConnectedAtUtc">When this connection was registered; a newer connection for the office is left alone.</param>
 /// <param name="CleanStop">True when the agent sent BYE.</param>

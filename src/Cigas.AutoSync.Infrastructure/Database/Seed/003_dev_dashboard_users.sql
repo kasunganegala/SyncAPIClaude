@@ -1,5 +1,5 @@
 -- =====================================================================
--- DEVELOPMENT SEED 003: one dashboard user per role (SAD 6.8.3)
+-- DEVELOPMENT SEED 003: one dashboard user per role
 -- Passwords (development only; hashes are ASP.NET Core Identity V3 format):
 --   admin     / Admin@12345
 --   ops       / Ops@12345

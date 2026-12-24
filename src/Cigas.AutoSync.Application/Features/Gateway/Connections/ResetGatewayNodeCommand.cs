@@ -2,7 +2,7 @@ namespace Cigas.AutoSync.Application.Features.Gateway.Connections;
 
 /// <summary>
 /// Removes connection rows left by this gateway node (for example after a crash) when it starts or stops.
-/// Agents reconnect after a random delay (SAD 6.9.5).
+/// Agents reconnect after a random delay.
 /// </summary>
 public sealed record ResetGatewayNodeCommand(string GatewayNode) : ICommand<int>;
 

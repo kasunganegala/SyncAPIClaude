@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Cigas.AutoSync.Application.Services;
 
-/// <summary>Working days and hours in Sri Lanka time (used by the agent status rules, SAD 6.8.2).</summary>
+/// <summary>Working days and hours in Sri Lanka time (used by the agent status rules).</summary>
 public interface IWorkingHours
 {
     bool IsWorkingDay(DateOnly date);

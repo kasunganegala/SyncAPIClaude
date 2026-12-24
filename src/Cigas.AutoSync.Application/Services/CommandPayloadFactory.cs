@@ -20,8 +20,8 @@ public sealed record CommandOptions
 }
 
 /// <summary>
-/// Builds command payloads from a fixed set of message types; no arbitrary commands, scripts or SQL
-/// (SAD 6.9.8). Also decides which roles may send which commands (SAD 6.11).
+/// Builds command payloads from a fixed set of message types; no arbitrary commands, scripts or SQL.
+/// Also decides which roles may send which commands.
 /// </summary>
 public interface ICommandPayloadFactory
 {

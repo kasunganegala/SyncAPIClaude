@@ -6,7 +6,7 @@ namespace Cigas.AutoSync.Application.Features.Dashboard.Authentication;
 
 /// <summary>
 /// POST /api/v1/dashboard/auth/login: checks the user name and password against dash.dashboard_users,
-/// with lockout after repeated failures. The endpoint then creates the HTTP-only session cookie (SAD 6.10).
+/// with lockout after repeated failures. The endpoint then creates the HTTP-only session cookie.
 /// </summary>
 public sealed record LoginCommand(string UserName, string Password) : ICommand<DashboardUserInfo>;
 

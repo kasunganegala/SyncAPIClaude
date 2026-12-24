@@ -1,7 +1,7 @@
 namespace Cigas.AutoSync.Application.Services;
 
 /// <summary>
-/// Works out the last sync status shown on the dashboard (SAD 6.8.1). When several rules
+/// Works out the last sync status shown on the dashboard. When several rules
 /// match, the first in this order wins: Month-end missed, Day-end not tallied, Retrying,
 /// Not tallied, Received, No new data, Synced.
 /// </summary>

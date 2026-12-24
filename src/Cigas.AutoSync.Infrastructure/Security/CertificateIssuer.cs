@@ -6,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 namespace Cigas.AutoSync.Infrastructure.Security;
 
 /// <summary>
-/// Issues agent client certificates signed by the CIGAS agent CA (SAD 6.10). The subject CN is the
+/// Issues agent client certificates signed by the CIGAS agent CA. The subject CN is the
 /// Office ID, so the gateway and Sync API can identify the office from the certificate.
 /// </summary>
 public interface IAgentCaProvider

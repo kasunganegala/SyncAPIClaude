@@ -6,7 +6,7 @@ using Cigas.AutoSync.Application.Logging;
 namespace Cigas.AutoSync.Application.Services;
 
 /// <summary>
-/// Command queue and dispatcher (SAD 6.9.1, 6.9.4): saves commands as PENDING, sends them
+/// Command queue and dispatcher: saves commands as PENDING, sends them
 /// through the gateway node that holds the agent's connection, and keeps undelivered items PENDING.
 /// </summary>
 public interface ICommandQueue
@@ -112,7 +112,7 @@ internal sealed class CommandQueue(
                     .SetProperty(c => c.Attempts, c => c.Attempts + 1),
                 cancellationToken);
 
-        // Send in parallel batches (SAD 6.9.1). Only the HTTP client runs in parallel, never the DbContext.
+        // Send in parallel batches. Only the HTTP client runs in parallel, never the DbContext.
         var failed = new System.Collections.Concurrent.ConcurrentBag<Guid>();
         await Parallel.ForEachAsync(
             work,

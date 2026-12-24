@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Cigas.AutoSync.Application.Features.Dashboard.AuditLog;
 
-/// <summary>GET /api/v1/dashboard/audit-log: audit of all actions (Administrator, SAD 6.8.3, 14.1).</summary>
+/// <summary>GET /api/v1/dashboard/audit-log: audit of all actions (Administrator).</summary>
 public sealed record GetAuditLogQuery(string? OfficeId, string? Action, string? UserName, DateOnly? From, DateOnly? To, int Page, int? PageSize)
     : IQuery<PagedResult<AuditLogItem>>;
 
