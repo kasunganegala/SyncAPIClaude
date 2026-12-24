@@ -60,7 +60,11 @@ public sealed class AgentAuthenticationSettings
     /// <summary>Header that carries the client certificate when TLS ends at IIS/ARR or the load balancer.</summary>
     public string CertificateForwardingHeader { get; init; } = "X-ARR-ClientCert";
 
-    public bool AllowForwardedCertificate { get; init; } = true;
+    /// <summary>
+    /// Trust the certificate in that header. Off unless it is turned on: the header proves nothing by itself, so it is
+    /// safe only behind a proxy that sets it and removes any copy sent by the caller.
+    /// </summary>
+    public bool AllowForwardedCertificate { get; init; }
 
     /// <summary>Validate the certificate chain against the CIGAS CA (turn off only in development).</summary>
     public bool ValidateCertificateChain { get; init; } = true;
