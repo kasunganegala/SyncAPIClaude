@@ -318,12 +318,12 @@ Each environment needs its own set. Never use a QA certificate in Production, or
    $ca = New-SelfSignedCertificate -Type Custom -Subject 'CN=CIGAS Agent CA QA, O=GovTech Sri Lanka (Pvt) Ltd' `
        -KeyAlgorithm RSA -KeyLength 4096 -HashAlgorithm SHA256 -KeyExportPolicy Exportable `
        -KeyUsage CertSign, CRLSign -TextExtension '2.5.29.19={critical}{text}ca=1' `
-       -NotBefore (Get-Date).AddDays(-1) -NotAfter (Get-Date).AddYears(10) -CertStoreLocation Cert:\LocalMachine\My
+       -NotAfter (Get-Date).AddYears(10) -CertStoreLocation Cert:\LocalMachine\My
    Export-PfxCertificate -Cert $ca -FilePath C:\cigas\certs\cigas-agent-ca-qa.pfx -Password $password
    Export-Certificate -Cert $ca -FilePath C:\cigas\certs\cigas-agent-ca-qa.cer
    Remove-Item "Cert:\LocalMachine\My\$($ca.Thumbprint)" -DeleteKey
    ```
-   Keep the `-NotBefore` line. Enrolment fails with a server error while the CA is less than five minutes old. Keep a backup of the PFX and its password somewhere safe: if you lose or replace this CA, every agent must enrol again.
+   Keep a backup of the PFX and its password somewhere safe: if you lose or replace this CA, every agent must enrol again.
 2. **Web API service certificate** (example for QA):
    ```powershell
    $password = Read-Host 'PFX password' -AsSecureString
