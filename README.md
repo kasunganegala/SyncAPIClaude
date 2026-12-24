@@ -256,7 +256,7 @@ Every environment runs the same code. What differs is one `.env` file per server
 | --- | --- |
 | `.env` | **Change it for every environment.** This is the only settings file you must edit. Copy it to `C:\cigas\.env` on each server and set the values in [Step 3](#step-3-fill-in-the-env-file). |
 | `appsettings.json` (Web API and gateway) | No change. It holds the limits, timings and dashboard rules that are the same everywhere. |
-| `appsettings.<Environment>.json` | Optional. To give one environment a different limit or timing, add for example `appsettings.QA.json` next to `appsettings.json` with only the settings that differ. `.env` wins where both set the same value. `appsettings.Development.json` is not read outside Development. |
+| `appsettings.<Environment>.json` | Optional. To give one environment a different limit or timing, add for example `appsettings.QA.json` next to `appsettings.json` with only the settings that differ. `.env` wins where both set the same value. A list such as `WorkingDays` is merged item by item, so a shorter list there keeps the last items of `appsettings.json`; to shorten a list, change `appsettings.json` itself. `appsettings.Development.json` is not read outside Development. |
 | `Properties/launchSettings.json` | No change. Only `dotnet run` and Visual Studio on a developer machine use it, and it is not published. Its profiles always set `Development`, which wins over `.env`. |
 | `web.config` (Web API) | Do not edit it. `dotnet publish -p:EnvironmentName=<Environment>` writes `ASPNETCORE_ENVIRONMENT` into it. |
 

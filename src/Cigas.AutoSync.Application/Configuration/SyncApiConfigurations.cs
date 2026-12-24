@@ -39,7 +39,14 @@ public sealed class SyncApiSettings
     /// <summary>Maximum size after decompression, to stop gzip bombs.</summary>
     public long MaxDecompressedBytes { get; init; } = 100 * 1024 * 1024;
 
-    public IReadOnlyList<string> SupportedSchemaVersions { get; init; } = ["1.0"];
+    /// <summary>
+    /// Null when not configured; read <see cref="AcceptedSchemaVersions"/>. No default here, because the configuration
+    /// binder adds to a default list instead of replacing it.
+    /// </summary>
+    public IReadOnlyList<string>? SupportedSchemaVersions { get; init; }
+
+    /// <summary>Batch schema versions the Sync API accepts.</summary>
+    public IReadOnlyList<string> AcceptedSchemaVersions => SupportedSchemaVersions ?? ["1.0"];
 
     /// <summary>Requests allowed per office in each rate-limit window.</summary>
     public int RateLimitPermitLimit { get; init; } = 30;
@@ -205,7 +212,14 @@ public sealed class DashboardSettings
     /// <summary>Month-end view opens at this time on the last day of the month (18:00).</summary>
     public string MonthEndViewFromTime { get; init; } = "18:00";
 
-    public IReadOnlyList<DayOfWeek> WorkingDays { get; init; } =
+    /// <summary>
+    /// Null when not configured; read <see cref="EffectiveWorkingDays"/>. No default here, because the configuration
+    /// binder adds to a default list instead of replacing it.
+    /// </summary>
+    public IReadOnlyList<DayOfWeek>? WorkingDays { get; init; }
+
+    /// <summary>Working days used by the status rules (Monday to Friday unless configured).</summary>
+    public IReadOnlyList<DayOfWeek> EffectiveWorkingDays => WorkingDays ??
         [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday];
 
     /// <summary>First month of the financial year (Sri Lanka government: January).</summary>

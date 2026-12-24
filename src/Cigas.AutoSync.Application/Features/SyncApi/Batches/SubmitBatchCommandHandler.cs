@@ -146,7 +146,7 @@ internal sealed class SubmitBatchCommandHandler(
                 .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray(), StringComparer.Ordinal)));
         }
 
-        if (!_settings.SupportedSchemaVersions.Contains(payload.SchemaVersion, StringComparer.Ordinal))
+        if (!_settings.AcceptedSchemaVersions.Contains(payload.SchemaVersion, StringComparer.Ordinal))
         {
             return Result.Failure(BatchErrors.UnsupportedSchemaVersion(payload.SchemaVersion));
         }
